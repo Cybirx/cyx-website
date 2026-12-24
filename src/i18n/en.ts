@@ -1,4 +1,4 @@
-import type { PackageId, Tier } from "../data/site";
+import type { LanguageId, NeedId, PackageId, Tier } from "../data/site";
 
 const en = {
   meta: {
@@ -372,7 +372,7 @@ const en = {
   },
   order: {
     title: "Tell us about your project",
-    text: "Fill this out and send it on WhatsApp or by email. We'll reply to set up a meeting.",
+    text: "Fill this out and press send. We'll reply to set up a meeting.",
     email: "Email",
     phone: "Phone",
     whatsapp: "WhatsApp",
@@ -380,21 +380,38 @@ const en = {
     package: "Package",
     unsure: "Not sure yet",
     size: "Project size",
+    message: "What do you want to build?",
+    messageHint: "Who will use it, what it should do, and any websites or apps you like.",
+    needs: "What does it need?",
+    needNames: {
+      payments: "Online payments",
+      accounts: "Customer accounts",
+      bookings: "Bookings",
+      cart: "Shopping cart",
+      maps: "Maps and tracking",
+      chat: "Chat",
+    } as Record<NeedId, string>,
+    languages: "Which languages?",
+    languageNames: { ar: "Arabic", en: "English" } as Record<LanguageId, string>,
+    when: "When do you need it?",
+    whenOptions: ["Not decided yet", "As soon as possible", "Within 3 months", "Later than 3 months"],
+    existing: "Do you have a website or app already?",
+    name: "Name",
     first: "First name",
     last: "Last name",
     company: "Company",
     optional: "optional",
-    when: "When do you need it?",
-    whenOptions: ["Not decided yet", "As soon as possible", "Within 3 months", "Later than 3 months"],
-    message: "What do you want to build?",
-    messageHint: "Who will use it, what it should do, and any websites or apps you like.",
-    sendWhatsapp: "Send on WhatsApp",
-    sendEmail: "Send by email",
-    doneWhatsapp: "WhatsApp has your request ready. Press send there to finish.",
-    doneEmail: "Your email app has the request ready. Press send there to finish.",
-    againWhatsapp: "Open WhatsApp again",
-    againEmail: "Open the email again",
+    comma: ", ",
+    send: "Send request",
+    sending: "Sending your request",
+    privacy: "We use these details only to answer your request.",
+    failed: "Your request wasn't sent. Try again, or",
+    failedLink: "send it on WhatsApp.",
+    done: "We have your request",
+    doneText: ["We'll reply to", "to set up a meeting."],
+    doneWhatsapp: "Continue on WhatsApp",
     subject: "Project request from",
+    replyNote: "Reply to this email to answer the client.",
   },
 };
 
