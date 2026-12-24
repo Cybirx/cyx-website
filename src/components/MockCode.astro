@@ -1,0 +1,42 @@
+---
+// Sample source file. The booking it creates is the one in the app and dashboard.
+const K = "#b79bff", S = "#e9c58f", P = "#f4f5f7", C = "#858b99";
+const lines: [string, string][][] = [
+  [["export async function ", K], ["createBooking", P], ["(input) {", C]],
+  [["  const ", K], ["customer = ", P], ["await ", K], ["requireUser(input);", P]],
+  [["  const ", K], ["flight = ", P], ["await ", K], ["flights.hold(input.flight);", P]],
+  [["  const ", K], ["hotel = ", P], ["await ", K], ["hotels.hold(input.hotel);", P]],
+  [],
+  [["  const ", K], ["booking = ", P], ["await ", K], ["db.bookings.insert({", P]],
+  [["    customer: customer.id,", P]],
+  [["    flight: flight.id,", P]],
+  [["    hotel: hotel.id,", P]],
+  [["    status: ", P], ['"awaiting_payment"', S], [",", P]],
+  [["  });", P]],
+  [["  await ", K], ["notify(customer, booking);", P]],
+  [["  return ", K], ["booking; ", P], ["// 1042", C]],
+];
+---
+<svg viewBox="0 0 500 350" aria-hidden="true" direction="ltr">
+  <rect width="500" height="350" fill="#0b0f18" />
+  <rect width="500" height="38" fill="#151a26" />
+  <rect x="14" y="7" width="112" height="31" fill="#0b0f18" /><path d="M14 7h112" stroke="#7030ef" stroke-width="2.500" />
+  <g font-size="11.500"><text x="28" y="27" fill="#fff" font-weight="500">bookings.ts</text><text x="144" y="27" fill="#9ba1af">payments.ts</text><text x="232" y="27" fill="#9ba1af">schema.sql</text></g>
+  <g class="code-text" font-size="11.800">
+    {lines.map((parts, i) => (
+      <>
+        <text x="34" y={64 + i * 18.6} fill="#6d7382" text-anchor="end">{i + 1}</text>
+        <text x="50" y={64 + i * 18.6} xml:space="preserve">{parts.map(([t, c]) => <tspan fill={c}>{t}</tspan>)}</text>
+      </>
+    ))}
+  </g>
+  <rect y="312" width="500" height="38" fill="#151a26" />
+  <circle cx="24" cy="331" r="7.500" fill="#7030ef" /><path d="M20.500 331l2.600 2.800 4.600-5.300" stroke="#fff" stroke-width="1.800" fill="none" />
+  <g font-size="11.500" fill="#fff"><text x="40" y="335">All checks passed</text><text x="484" y="335" text-anchor="end" fill="#c3c7d1">Deployed to production</text></g>
+</svg>
+<style>
+  .code-text {
+    font-family: var(--mono);
+    white-space: pre;
+  }
+</style>

@@ -12,8 +12,10 @@
   --floor: #f9fbfb;
   --floor-edge: #f2f3f6;
   --paper: #fff;
-  --paper-edge: #e4e6ec;
+  --paper-edge: transparent;
   --track: #e9ebf0;
+  --picture: #e6e8f0;
+  --picture-violet: #dcd0f8;
   --ink: #04070c;
   --text: #474b57;
   --muted: #6b6f7b;
@@ -23,6 +25,7 @@
   --violet: #7030ef;
   --violet-text: #5a1fd0;
   --violet-soft: #f1eafe;
+  --band: #04070c;
   --closing: #e6dcfd;
   --closing-tail: #716a86;
   --error: #c22b3a;
@@ -32,6 +35,18 @@
   --btn-text: #fff;
   --mark: #000;
 
+  /* Sample screens */
+  --m-paper: #fff;
+  --m-soft: #f2f3f6;
+  --m-ink: #04070c;
+  --m-on-ink: #fff;
+  --m-text: #474b57;
+  --m-mute: #6b6f7b;
+  --m-line: #e3e5eb;
+  --m-bar: #d5d8e0;
+  --m-hi: #f1eafe;
+  --m-hi-line: #cbb8f5;
+
   --sans: "Digits", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -40,10 +55,10 @@
   --gutter: clamp(16px, 4vw, 48px);
   --section: clamp(88px, 11vw, 160px);
 
-  /* Paper is flat, with a hairline round it. Only what lies over something else has a shadow. */
+  /* Shadows follow height above the floor, as in the film: offset 4 + .36z, blur 7 + .5z. */
   --shadow: 26 33 51;
-  --edge: 0 0 0 1px var(--paper-edge);
-  --lift: 0 0 0 1px var(--paper-edge), 0 8px 24px rgb(var(--shadow) / 0.06);
+  --lift-1: 0 0 0 1px var(--paper-edge), 0 11px 17px rgb(var(--shadow) / 0.08), 0 1px 2px rgb(var(--shadow) / 0.08);
+  --lift-2: 0 0 0 1px var(--paper-edge), 0 33px 47px rgb(var(--shadow) / 0.13), 0 2px 5px rgb(var(--shadow) / 0.07);
   --floor-shadow: #1a2133;
   --floor-shadow-opacity: 0.2;
 }
@@ -56,6 +71,8 @@
   --paper: #171b26;
   --paper-edge: #262c3b;
   --track: #1b202c;
+  --picture: #212736;
+  --picture-violet: #33215f;
   --ink: #f5f6f8;
   --text: #b1b6c3;
   --muted: #979daf;
@@ -65,6 +82,7 @@
   --violet: #9165ff;
   --violet-text: #c7b0ff;
   --violet-soft: #2a1f4d;
+  --band: #171b26;
   --closing: #171b26;
   --closing-tail: #a9a9b3;
   --error: #ff8a94;
@@ -74,7 +92,20 @@
   --btn-text: #fff;
   --mark: #fff;
 
+  --m-paper: #171b26;
+  --m-soft: #10141d;
+  --m-ink: #f5f6f8;
+  --m-on-ink: #04070c;
+  --m-text: #b1b6c3;
+  --m-mute: #979daf;
+  --m-line: #2a3040;
+  --m-bar: #3a4155;
+  --m-hi: #2a1f4d;
+  --m-hi-line: #5a43a0;
+
   --shadow: 0 0 0;
+  --lift-1: 0 0 0 1px var(--paper-edge);
+  --lift-2: 0 0 0 1px var(--paper-edge), 0 33px 47px rgb(0 0 0 / 0.35);
   --floor-shadow: #000;
   --floor-shadow-opacity: 0.55;
 }
@@ -211,24 +242,23 @@ textarea {
   top: 12px;
 }
 
-/* Buttons: the violet of the X, brighter on the dark theme. */
+/* Buttons: the violet of the X, brighter and with a lit edge on the dark theme. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 24px;
+  min-height: 52px;
+  padding: 0 26px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--btn);
+  box-shadow: inset 0 0 0 1.5px var(--violet);
   color: var(--btn-text);
   font-weight: 500;
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, scale 0.15s;
-}
-.btn:active {
-  scale: 0.98;
+  transition: background 0.15s;
 }
 .btn:hover {
   background: var(--btn-hover);
@@ -254,7 +284,7 @@ textarea {
   aspect-ratio: 1;
   border-radius: 24%;
   background: var(--paper);
-  box-shadow: var(--edge);
+  box-shadow: var(--lift-1);
 }
 .tile > svg {
   width: 62%;

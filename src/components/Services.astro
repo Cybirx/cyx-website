@@ -1,59 +1,100 @@
 ---
-import { formatPrice, prices } from "../data/site";
+import MockSite from "./MockSite.astro";
+import MockApp from "./MockApp.astro";
+import MockDashboard from "./MockDashboard.astro";
 import { useLang } from "../i18n";
 
 const { t, link } = useLang(Astro.currentLocale);
-const w = t.servicesIntro;
-const [before, after] = w.fromPrice.split("{price}");
+const pictures = [MockSite, MockApp, MockDashboard];
+const main = t.services.slice(0, 3);
+const more = t.services.slice(3);
 ---
 <section class="section wrap" id="services" aria-labelledby="services-title">
-  <h2 id="services-title">{w.title}</h2>
-  <p>{w.text}</p>
+  <div class="top">
+    <h2 id="services-title">{t.servicesIntro.title}</h2>
+    <p>{t.servicesIntro.text}</p>
+  </div>
 
-  <ul>
-    {t.services.map((s) => (
+  <ul class="main">
+    {main.map((s, i) => {
+      const Picture = pictures[i];
+      return (
+        <li data-layer="card">
+          <div class={`picture ${s.id}`}><div class="screen"><Picture /></div></div>
+          <h3><a href={link(`/services/#${s.id}`)}>{s.name}</a></h3>
+          <p>{s.short}</p>
+        </li>
+      );
+    })}
+  </ul>
+  <ul class="more" data-layer="card">
+    {more.map((s) => (
       <li>
         <h3><a href={link(`/services/#${s.id}`)}>{s.name}</a></h3>
         <p>{s.short}</p>
-        <p class="price">
-          {s.cover === "every" ? (
-            w.everyPackage
-          ) : s.cover === "ask" ? (
-            w.onRequest
-          ) : (
-            <>{before}<span class="num">{formatPrice(prices[s.cover].store)}</span>{after}</>
-          )}
-        </p>
       </li>
     ))}
   </ul>
 </section>
 
 <style>
-  h2 + p {
-    margin-top: 12px;
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+    margin-bottom: 44px;
   }
-  ul {
-    margin-top: 40px;
-    border-bottom: 1px solid var(--line);
+  .top p {
+    max-width: 46ch;
+  }
+  .main,
+  .more {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
   }
   li {
     position: relative;
-    display: grid;
-    grid-template-columns: 4fr 6fr 2fr;
-    gap: 4px 40px;
-    align-items: baseline;
-    padding-block: 24px;
-    border-top: 1px solid var(--line);
   }
-  .price {
-    color: var(--ink);
-    text-align: end;
+  .main li {
+    overflow: hidden;
+    padding-bottom: 28px;
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--lift-1);
+  }
+  .main h3,
+  .main p {
+    padding-inline: 26px;
+  }
+  .picture {
+    height: 236px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: var(--picture);
+  }
+  .screen {
+    width: 122%;
+    margin-block-start: 30px;
+    margin-inline-start: 30px;
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow: var(--lift-2);
+  }
+  .mobile-apps {
+    background: var(--picture-violet);
+  }
+  .mobile-apps .screen {
+    width: 196px;
+    margin-inline: auto;
+    border-radius: 31px;
   }
   h3 a {
     text-decoration: none;
   }
-  /* The whole row is the link. */
+  /* The whole card is the link. */
   h3 a::after {
     content: "";
     position: absolute;
@@ -61,6 +102,7 @@ const [before, after] = w.fromPrice.split("{price}");
   }
   li:hover h3 a {
     text-decoration: underline;
+    text-decoration-color: var(--violet);
     text-decoration-thickness: 2px;
   }
   h3 a:focus-visible {
@@ -68,19 +110,48 @@ const [before, after] = w.fromPrice.split("{price}");
   }
   h3 a:focus-visible::after {
     outline: 2px solid var(--violet);
-    outline-offset: -2px;
-    border-radius: 8px;
+    outline-offset: -5px;
+    border-radius: 20px;
+  }
+  p {
+    margin-top: 8px;
+  }
+  .more {
+    gap: 0;
+    margin-top: 20px;
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--lift-1);
+  }
+  .more li {
+    padding: 28px 26px 30px;
+  }
+  .more li + li {
+    border-inline-start: 1px solid var(--line);
   }
   @media (max-width: 900px) {
-    ul {
-      margin-top: 32px;
-    }
-    li {
+    .main,
+    .more {
       grid-template-columns: 1fr;
-      padding-block: 20px;
     }
-    .price {
-      text-align: start;
+    .main {
+      gap: 16px;
+    }
+    .more li + li {
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+    }
+    .top {
+      margin-bottom: 32px;
+    }
+  }
+  @media (min-width: 601px) and (max-width: 900px) {
+    .picture {
+      height: 300px;
+    }
+    .websites .screen,
+    .dashboards .screen {
+      width: 88%;
     }
   }
 </style>

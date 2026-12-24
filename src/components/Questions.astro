@@ -74,6 +74,7 @@ const { t } = useLang(Astro.currentLocale);
     font-size: 1.1875rem;
     font-weight: 500;
     line-height: 1.35;
+    letter-spacing: -0.015em;
     cursor: pointer;
     list-style: none;
   }
@@ -86,11 +87,11 @@ const { t } = useLang(Astro.currentLocale);
   summary::after {
     content: "";
     flex: none;
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     margin-block-start: 4px;
     margin-inline-end: 6px;
-    border: solid var(--muted);
+    border: solid var(--violet);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
     transition: transform 0.34s cubic-bezier(0.3, 0.7, 0.1, 1), margin 0.34s cubic-bezier(0.3, 0.7, 0.1, 1);
@@ -114,7 +115,7 @@ const { t } = useLang(Astro.currentLocale);
   @media (max-width: 860px) {
     section {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 28px;
     }
   }
 </style>

@@ -1,16 +1,10 @@
 ---
-import Phone from "./Phone.astro";
+import MockCode from "./MockCode.astro";
+import MockApp from "./MockApp.astro";
+import MockDashboard from "./MockDashboard.astro";
+import Mark from "./Mark.astro";
 import { useLang } from "../i18n";
-const { t, lang, link } = useLang(Astro.currentLocale);
-
-// The two sides of one system lie next to each other: rider and driver, customer and barber.
-const table = [
-  { id: "roxcab", page: "roxcab-ride" },
-  { id: "driver", page: "roxdriver-offer" },
-  { id: "rodi", page: "rodi-home" },
-  { id: "business", page: "rodi-business-home" },
-  { id: "bzaar", page: "bzaar-home" },
-] as const;
+const { t, link } = useLang(Astro.currentLocale);
 ---
 <section class="hero wrap" data-layer="hero">
   <h1>{t.hero.title} <span class="tail">{t.hero.tail}</span></h1>
@@ -24,31 +18,31 @@ const table = [
 </section>
 
 <!--
-  The studio table. Five phones lie on it, seen from a low camera, with real pages from our apps.
+  The studio floor. Three sample screens lie on it, seen from a low camera.
   Scrolling lifts the camera until it looks straight down on them.
 
   Two layers share one transform: "ground" is flat and holds the lettering and
-  shadows, "pieces" is 3D and holds the phones. In a single 3D layer the
-  browser slices the lettering wherever a standing phone's plane crosses it.
+  shadows, "pieces" is 3D and holds the screens. In a single 3D layer the
+  browser slices the lettering wherever a standing screen's plane crosses it.
 -->
 <section class="stage" aria-labelledby="stage-title">
   <div class="view">
     <div class="floor ground">
-      {table.map(({ id }) => <i class={`at ${id}`}></i>)}
+      <i class="at code"></i><i class="at app"></i><i class="at dash"></i><i class="at x1"></i><i class="at x2"></i>
       <div class="at title">
         <h2 id="stage-title">{t.floor.title}</h2>
         <p>{t.floor.text}</p>
       </div>
-      {table.map(({ id }) => (
-        <div class={`at name ${id}`}><h3>{t.library[id].name}</h3><p>{t.library[id].short}</p></div>
-      ))}
+      <div class="at c1"><h3>{t.floor.code.name}</h3><p>{t.floor.code.text}</p></div>
+      <div class="at c2"><h3>{t.floor.app.name}</h3><p>{t.floor.app.text}</p></div>
+      <div class="at c3"><h3>{t.floor.dash.name}</h3><p>{t.floor.dash.text}</p></div>
     </div>
     <div class="floor pieces" aria-hidden="true">
-      {table.map(({ id, page }) => (
-        <div class={`at piece ${id}`} data-layer="phone">
-          <Phone><img src={`/work/${page}-${lang}.webp`} alt="" width="660" height="1434" /></Phone>
-        </div>
-      ))}
+      <div class="at face code" data-layer="card"><MockCode /></div>
+      <div class="at face dash" data-layer="card"><MockDashboard /></div>
+      <div class="at face app" data-layer="phone"><MockApp /></div>
+      <div class="at face x1" data-layer="tile"><Mark /></div>
+      <div class="at face x2" data-layer="tile"><Mark /></div>
     </div>
   </div>
 </section>
@@ -117,7 +111,7 @@ const table = [
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px 48px;
+    gap: 26px 48px;
     margin-top: 24px;
   }
   .hero p {
@@ -144,7 +138,7 @@ const table = [
     grid-area: 1 / 1;
     position: relative;
     width: calc(1240 * var(--u));
-    height: calc(580 * var(--u));
+    height: calc(610 * var(--u));
   }
   .at {
     position: absolute;
@@ -153,12 +147,18 @@ const table = [
     width: calc(var(--w) * var(--u));
     height: calc(var(--h) * var(--u));
     border-radius: calc(var(--r) * var(--u));
-    --t: 100;
-    --w: 190;
-    --h: 391.400;
-    --r: 26;
+    --r: 18;
     --z: 20;
     --s: 0;
+  }
+  .face {
+    overflow: hidden;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .face :global(svg) {
+    width: 100%;
+    height: 100%;
   }
   .ground i {
     background: var(--floor-shadow);
@@ -167,13 +167,26 @@ const table = [
     transform: translate(calc(2 * var(--u)), calc(12 * var(--u)));
   }
 
-  /* The phones are 190 wide. A pair lies close together, the pairs further apart. */
-  .title { --x: 0; --t: 0; --w: 1240; --h: 60; --r: 0; }
-  .roxcab { --x: 0; }
-  .driver { --x: 236; --z: 40; --s: 12; }
-  .rodi { --x: 525; --z: 92; --s: 34; }
-  .business { --x: 761; --z: 40; --s: 12; }
-  .bzaar { --x: 1050; }
+  .title { --x: 0; --t: 0; --w: 1240; --h: 60; }
+  .code { --x: 0; --t: 124; --w: 500; --h: 350; }
+  .app { --x: 530; --t: 100; --w: 190; --h: 400; --r: 30; --z: 92; --s: 34; }
+  .dash { --x: 750; --t: 124; --w: 490; --h: 350; --z: 26; }
+  .x1 { --x: -58; --t: 56; --w: 72; --h: 72; --r: 18; --z: 84; --s: 40; }
+  .x2 { --x: 1132; --t: 512; --w: 100; --h: 100; --r: 25; --z: 44; --s: 46; }
+  .c1 { --x: 0; --t: 502; --w: 480; --h: 60; }
+  .c2 { --x: 530; --t: 520; --w: 210; --h: 60; }
+  .c3 { --x: 750; --t: 502; --w: 390; --h: 60; }
+
+  .x1.face,
+  .x2.face {
+    display: grid;
+    place-items: center;
+  }
+  .x1.face :global(svg),
+  .x2.face :global(svg) {
+    width: 62%;
+    height: auto;
+  }
 
   .ground h2 {
     font-size: calc(46 * var(--u));
@@ -181,7 +194,6 @@ const table = [
   }
   .ground h3 {
     font-size: calc(21 * var(--u));
-    white-space: nowrap;
   }
   .ground p {
     margin-top: calc(4 * var(--u));
@@ -192,10 +204,6 @@ const table = [
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-  }
-  .name {
-    top: calc((var(--t) + var(--h) + 24) * var(--u));
-    height: auto;
   }
 
   .moving {
@@ -214,14 +222,10 @@ const table = [
     transform: translateY(var(--y, 0)) rotateX(var(--tilt, 56deg));
     will-change: transform;
   }
-  /* The standing phones cover the title, so it comes in as they lie down. */
-  .moving .title {
-    opacity: calc(1 - var(--stand, 1) * 1.2);
-  }
   .moving .pieces {
     transform-style: preserve-3d;
   }
-  .moving .piece {
+  .moving .face {
     transform: translateZ(calc(var(--z) * var(--up) * var(--u))) rotateX(calc(var(--s) * var(--stand) * -1deg));
   }
   .moving i {
@@ -240,28 +244,17 @@ const table = [
       width: calc(380 * var(--u));
       height: calc(640 * var(--u));
     }
-    .at { --w: 104; --h: 214.200; --r: 14; --t: 84; }
-    .title { --t: 0; --w: 380; --h: 76; display: block; }
-    /* The front row stands before the names of the back row. */
-    .moving .name {
-      opacity: calc(1 - var(--stand, 1) * 1.2);
-    }
-    .roxcab { --x: 0; --z: 20; --s: 0; }
-    .driver { --x: 138; --z: 60; --s: 20; }
-    .bzaar { --x: 276; --z: 20; --s: 0; }
-    .rodi { --x: 69; --t: 372; --z: 60; --s: 20; }
-    .business { --x: 207; --t: 372; --z: 30; --s: 8; }
-    .name {
-      top: calc((var(--t) + var(--h) + 10) * var(--u));
-    }
-    .ground h3 {
-      font-size: calc(16 * var(--u));
-    }
+    .title { --w: 380; --h: 76; display: block; }
+    .code { --t: 92; --w: 380; --h: 266; --r: 16; }
+    .dash { --x: 0; --t: 372; --w: 380; --h: 271; --r: 16; }
+    .app { --x: 240; --t: 226; --w: 130; --h: 274; --r: 21; --z: 84; --s: 24; }
+    .x1 { --x: -12; --t: 596; --w: 46; --h: 46; --r: 12; --z: 40; }
+    .x2, .c1, .c2, .c3 { display: none !important; }
     .ground h2 {
       font-size: calc(29 * var(--u));
     }
     .ground p {
-      font-size: calc(15 * var(--u));
+      font-size: calc(15.5 * var(--u));
     }
   }
 </style>
