@@ -13,7 +13,7 @@ const table = [
 ] as const;
 ---
 <section class="hero wrap" data-layer="hero">
-  <h1>{t.hero.title}</h1>
+  <h1>{t.hero.title} <span class="tail">{t.hero.tail}</span></h1>
   <div class="row">
     <p>{t.hero.text}</p>
     <div class="actions">
@@ -107,6 +107,10 @@ const table = [
     font-size: clamp(2.75rem, 7.1vw, 5.75rem);
     line-height: 0.98;
     letter-spacing: -0.05em;
+  }
+  h1 .tail {
+    display: block;
+    padding-bottom: 0.08em;
   }
   .row {
     display: flex;

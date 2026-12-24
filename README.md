@@ -68,7 +68,7 @@ Two links are useful to send to a client:
 - **The phone:** `public/iphone-18-pro-max.svg`, drawn to Apple's published size and screen for the iPhone 18 Pro Max. The size of the Dynamic Island is an estimate.
 - **Opening scene:** five phones on a table with real pages from our apps (`src/components/Hero.astro`), the two sides of one system next to each other. Scrolling lifts the camera until it looks straight down. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.
 - **Look:** two places carry the colour, the opening scene and the work library. Everything else is quiet: one violet for the main action and the current choice, hairlines instead of shadows, spacing in steps of 4 px. It follows the [unslop](https://github.com/heydamir/unslop) method by Damir Sokolovsky.
-- **Wording:** headlines, labels and one-line notes end without a full stop. Say what the client gets, and use only facts we can stand behind.
+- **Wording:** labels and one-line notes end without a full stop. Say what the client gets, and use only facts we can stand behind.
 - **Packages:** what all three packages share is listed once, in `everyPackage` in `src/i18n/en.ts` and `ar.ts`.
 
 ## Still to fill in

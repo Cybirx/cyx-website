@@ -33,8 +33,9 @@ const en = {
     { name: "Questions", href: "/#questions" },
   ],
   hero: {
-    title: "We build your app or website, and support it for a year",
-    text: "Cybirx is a software development company in Saudi Arabia and Syria. We design your project, build it and publish it, then hand over the full source code.",
+    title: "We build the software",
+    tail: "your business runs on.",
+    text: "Cybirx is a software development company. We design, build and support websites, mobile apps and the systems behind them.",
     services: "See our services",
   },
   floor: {
@@ -314,7 +315,8 @@ const en = {
     ],
   },
   closing: {
-    title: "Take control of your digital project",
+    title: "Take control of",
+    tail: "your digital project.",
     text: "Tell us what you need and we'll set up a meeting",
     whatsapp: "Chat on WhatsApp",
   },
