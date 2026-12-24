@@ -1,0 +1,66 @@
+---
+// Sample pages: the market, a product, and the cart. Replace once we have the app's own.
+import Phone from "./Phone.astro";
+import Product from "./Product.astro";
+import { useLang } from "../../i18n";
+const { t, rtl } = useLang(Astro.currentLocale);
+const m = t.library.bzaar;
+const prices = [129, 349, 890, 215];
+const sar = (n: number) => (rtl ? `${n.toLocaleString("en-US")} ر.س` : `SAR ${n.toLocaleString("en-US")}`);
+---
+<Phone head="var(--tone)" words="#fff">
+  <div class="head">
+    <b>{m.name}</b>
+    <span class="search">{m.search}</span>
+  </div>
+  <div class="sheet">
+    <div class="row start">{m.groups.map((g, i) => <span class:list={["chip", { on: !i }]}>{g}</span>)}</div>
+    <div class="two">
+      {m.items.map((item, i) => <div class="item"><Product n={i} /><small>{item}</small><b>{sar(prices[i])}</b></div>)}
+    </div>
+  </div>
+</Phone>
+<Phone>
+  <div class="big"><Product n={0} /></div>
+  <div class="sheet up">
+    <div class="row"><b>{m.items[0]}</b><b>{sar(prices[0])}</b></div>
+    <small>{m.seller}</small>
+    <small>{m.about}</small>
+    <div class="go">{m.add}</div>
+  </div>
+</Phone>
+<Phone head="var(--tone)" words="#fff">
+  <div class="head"><b>{m.cart}</b></div>
+  <div class="sheet">
+    {[0, 1].map((i) => <div class="card row start line"><Product n={i} /><span><small>{m.items[i]}</small><br /><b>{sar(prices[i])}</b></span></div>)}
+    <div class="card">
+      <div class="row"><small>{m.delivery}</small><span>{sar(15)}</span></div>
+      <div class="row"><b>{m.total}</b><b>{sar(493)}</b></div>
+    </div>
+    <div class="go">{m.checkout}</div>
+  </div>
+</Phone>
+
+<style>
+  .search {
+    padding: 0.55em 0.9em;
+    border-radius: 0.9em;
+    background: #fff;
+    color: #5d616c;
+    font-size: 0.85em;
+  }
+  .item {
+    display: grid;
+    gap: 0.15em;
+  }
+  .big {
+    padding: 1em 2.4em 2.4em;
+  }
+  .up {
+    flex: 1;
+    margin-top: -1.4em;
+  }
+  .line :global(svg) {
+    width: 3.6em;
+  }
+</style>

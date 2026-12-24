@@ -1,36 +1,50 @@
 ---
-// A violet band that crosses the page when the visitor changes language, naming the new one.
-// It crosses the way the new language is read. The header stays above it.
-import { useLang } from "../i18n";
-
-const { rtl } = useLang(Astro.currentLocale);
-const names = [
-  { lang: "en", name: "English", current: !rtl },
-  { lang: "ar", name: "العربية", current: rtl },
-];
+// Changing language: the letters on screen slide away one after another, and the letters of the
+// new language slide in behind them. To Arabic everything moves right, to English it moves left.
 ---
-<div class="band" aria-hidden="true">
-  {names.map(({ lang, name, current }) => <span lang={lang} class={current ? "current" : "next"}>{name}</span>)}
-</div>
-
 <script>
+  import { takeApart } from "../letters";
+
   const root = document.documentElement;
-  const band = document.querySelector<HTMLElement>(".band")!;
   const link = document.querySelector<HTMLAnchorElement>("a.language")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const SLANT = 12;
+  // Everything but the logo: the pictures, cards and buttons behind the letters.
+  const surfaces = document.querySelectorAll<HTMLElement>("main, footer, header .links, header .tools");
 
-  // The band between two edges, in % of the screen's width, measured from the side it leaves by.
-  const shape = (from: number, to: number, arabic: boolean) => {
-    const corners = [[from, 0], [to, 0], [to + SLANT, 100], [from + SLANT, 100]];
-    return `polygon(${corners.map(([x, y]) => `${arabic ? x : 100 - x}% ${y}%`).join()})`;
-  };
-  const move = (clipPath: string[], opacity: number[], duration: number) =>
-    band.animate(still.matches ? { opacity } : { clipPath }, {
-      duration: still.matches ? 200 : duration,
-      easing: "cubic-bezier(0.65, 0, 0.25, 1)",
-      fill: "forwards",
-    }).finished;
+  let undo = () => {};
+  function move(coming: boolean, arabic: boolean) {
+    const side = arabic ? 1 : -1;
+    const running: Animation[] = [];
+    const fade = coming ? [0, 1] : [1, 0];
+    const { letters, putBack } = still.matches ? { letters: [], putBack() {} } : takeApart();
+
+    const spread = coming ? 420 : 260;
+    for (const { el, turn } of letters) {
+      const away = `translateX(${(coming ? -1.1 : 1.1) * side}em)`;
+      running.push(
+        el.animate(
+          { opacity: fade, transform: coming ? [away, "none"] : ["none", away] },
+          {
+            duration: coming ? 520 : 300,
+            // The letter nearest the way out goes first.
+            delay: coming ? 60 + turn * spread : (1 - turn) * spread,
+            easing: coming ? "cubic-bezier(0.1, 0.7, 0.2, 1)" : "cubic-bezier(0.5, 0, 0.9, 0.5)",
+            fill: "both",
+          },
+        ),
+      );
+    }
+    for (const el of surfaces) {
+      const delay = letters.length && !coming ? 330 : 0;
+      running.push(el.animate({ opacity: fade }, { duration: coming ? 300 : 230, delay, fill: "both" }));
+    }
+    undo = () => {
+      putBack();
+      for (const animation of running) animation.cancel();
+      delete root.dataset.switching;
+    };
+    return Promise.allSettled(running.map((animation) => animation.finished));
+  }
 
   // The visitor's place, as a section and how far through it they are. Both languages have the same sections.
   const sections = [...document.querySelectorAll<HTMLElement>("main > *")].filter((s) => s.offsetHeight);
@@ -46,19 +60,18 @@ const names = [
     if (box) scrollTo({ top: scrollY + box.top + part * box.height - top, behavior: "instant" });
   };
 
-  let covered = false;
+  let left = false;
   link.addEventListener("click", async (e) => {
-    if (covered || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (left || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (root.dataset.switching) return;
 
-    const arabic = link.lang === "ar";
     try {
       sessionStorage.setItem("place", place());
     } catch {}
     root.dataset.switching = "leave";
-    await move([shape(100, 100, arabic), shape(-SLANT, 100, arabic)], [0, 1], 480);
-    covered = true;
+    await move(false, link.lang === "ar");
+    left = true;
     link.click();
   });
 
@@ -69,49 +82,35 @@ const names = [
       sessionStorage.removeItem("place");
     } catch {}
 
-    // Long enough to read the name, and for the fonts of the new language to arrive.
-    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    // The letters are measured in their own font, so give it a moment to arrive.
     const loaded = new Promise((done) => {
       if (document.readyState === "complete") done(null);
       else addEventListener("load", done, { once: true });
     });
-    await Promise.all([wait(320), Promise.race([loaded.then(() => document.fonts.ready), wait(900)])]);
+    await Promise.race([loaded.then(() => document.fonts.ready), new Promise((done) => setTimeout(done, 700))]);
 
     if (saved) goTo(saved);
-    root.dataset.switching = "reveal";
-    const arabic = root.lang === "ar";
-    await move([shape(-SLANT, 100, arabic), shape(-SLANT, -SLANT, arabic)], [1, 0], 620);
-    delete root.dataset.switching;
+    const done = move(true, root.lang === "ar");
+    root.dataset.switching = "in";
+    await done;
+    undo();
   }
   if (root.dataset.switching === "arrive") arrive();
 
-  // Going back can bring this page out of the browser's memory, still covered.
+  // Going back can bring this page out of the browser's memory, still empty.
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
-    covered = false;
-    delete root.dataset.switching;
+    left = false;
+    undo();
   });
 </script>
 
-<style>
-  .band {
-    position: fixed;
-    inset: 0;
-    z-index: 9;
-    display: none;
-    place-items: center;
-    background: var(--btn);
-    color: #fff;
-    font: 500 clamp(4rem, 13vw, 11rem) / 1.4 "Geist Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+<style is:global>
+  /* Letters slide past the edge of the screen without making the page wider. */
+  html[data-switching] {
+    overflow-x: clip;
   }
-  :global([data-switching]) .band {
-    display: grid;
-  }
-  span:lang(en) {
-    letter-spacing: -0.05em;
-  }
-  :global([data-switching="leave"]) .current,
-  :global(:not([data-switching="leave"])) > :global(body) .next {
-    display: none;
+  html[data-switching="arrive"] :is(main, footer, header .links, header .tools) {
+    opacity: 0;
   }
 </style>

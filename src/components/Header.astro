@@ -110,15 +110,6 @@ const other = rtl ? "en" : "ar";
     gap: 28px;
     margin-inline-start: auto;
   }
-  /* The words step aside while the language changes. The logo stays. */
-  .links,
-  .tools {
-    transition: opacity 0.3s;
-  }
-  :global([data-switching="leave"]) :is(.links, .tools),
-  :global([data-switching="arrive"]) :is(.links, .tools) {
-    opacity: 0;
-  }
   .links a {
     padding-block: 10px;
     color: var(--ink);

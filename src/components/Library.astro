@@ -1,0 +1,342 @@
+---
+// The work library: one panel per app, in the app's own colour, with three of its pages.
+// With JavaScript the shelf moves by itself in a loop. Without it, or with reduced motion, it scrolls.
+import { apps } from "../data/site";
+import { useLang } from "../i18n";
+import Rodi from "./screens/Rodi.astro";
+import RodiBusiness from "./screens/RodiBusiness.astro";
+import RoxCab from "./screens/RoxCab.astro";
+import RoxCabDriver from "./screens/RoxCabDriver.astro";
+import Bzaar from "./screens/Bzaar.astro";
+
+const { t } = useLang(Astro.currentLocale);
+const l = t.library;
+const screens = { rodi: Rodi, business: RodiBusiness, roxcab: RoxCab, driver: RoxCabDriver, bzaar: Bzaar };
+---
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="wrap top">
+    <div>
+      <h2 id="work-title">{l.title}</h2>
+      <p>{l.text}</p>
+    </div>
+    <button class="btn plain control" type="button" data-pause={l.pause} data-play={l.play} hidden>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="bars" d="M4 2.500h2.600v11H4zM9.400 2.500H12v11H9.400z" /><path class="arrow" d="M4 2.200v11.600L13.500 8z" /></svg>
+      <span>{l.pause}</span>
+    </button>
+  </div>
+  <div class="shelf" tabindex="0" role="group" aria-labelledby="work-title">
+    <div class="track">
+      <ul>
+        {apps.map((app) => {
+          const Screens = screens[app.id];
+          const words = l[app.id];
+          return (
+            <li style={`--tone:${app.tone};--on:${app.on}`} data-layer="card">
+              <div class="about">
+                <img src={app.icon} alt="" width="76" height="76" />
+                <h3>{words.name}</h3>
+                <p class="type">{words.type}</p>
+                <p>{words.text}</p>
+                {"store" in app && <a href={app.store}>{l.store}</a>}
+              </div>
+              <div class="pages" aria-hidden="true"><Screens /></div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+  <p class="wrap note">{l.note}</p>
+</section>
+
+<script>
+  const shelf = document.querySelector<HTMLElement>(".shelf")!;
+  const track = shelf.querySelector<HTMLElement>(".track")!;
+  const list = track.querySelector("ul")!;
+  const heading = document.querySelector<HTMLElement>("#work .top")!;
+  const control = heading.querySelector<HTMLButtonElement>(".control")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const SPEED = 62; // pixels a second
+
+  let ride: Animation | undefined;
+  let seen = false; // it waits until the visitor reaches it
+  let paused = false; // by the button
+  let held = false; // by a drag, or by the keyboard being on a link inside
+
+  const run = () => (!seen || paused || held ? ride?.pause() : ride?.play());
+
+  function start() {
+    ride?.cancel();
+    ride = undefined;
+    track.querySelector("ul + ul")?.remove();
+    control.hidden = still.matches;
+    shelf.classList.toggle("moving", !still.matches);
+    if (still.matches) return shelf.setAttribute("tabindex", "0");
+
+    // A second copy follows the first, so the end of the list meets its beginning.
+    const copy = list.cloneNode(true) as HTMLElement;
+    copy.setAttribute("aria-hidden", "true");
+    copy.inert = true;
+    track.append(copy);
+    shelf.removeAttribute("tabindex");
+    shelf.scrollLeft = 0;
+    const way = getComputedStyle(shelf).direction === "rtl" ? 1 : -1;
+    ride = track.animate(
+      { transform: ["none", `translateX(${50 * way}%)`] },
+      { duration: (list.offsetWidth / SPEED) * 1000, iterations: Infinity },
+    );
+    // The first panel starts in line with the heading above it.
+    shift(-heading.getBoundingClientRect().left);
+    run();
+  }
+
+  /** Moves the shelf by a number of pixels, forwards or back, round the loop. */
+  function shift(pixels: number) {
+    if (!ride) return;
+    const lap = Number(ride.effect!.getTiming().duration);
+    const now = Number(ride.currentTime ?? 0) + (pixels / list.offsetWidth) * lap;
+    ride.currentTime = ((now % lap) + lap) % lap;
+  }
+
+  control.addEventListener("click", () => {
+    paused = !paused;
+    control.classList.toggle("paused", paused);
+    control.querySelector("span")!.textContent = paused ? control.dataset.play! : control.dataset.pause!;
+    run();
+  });
+
+  // Dragging moves the shelf by hand.
+  let last = 0;
+  shelf.addEventListener("pointerdown", (e) => {
+    if (!ride || e.button) return;
+    last = e.clientX;
+    held = true;
+    run();
+  });
+  addEventListener("pointermove", (e) => {
+    if (!held || !e.buttons) return;
+    shift(getComputedStyle(shelf).direction === "rtl" ? e.clientX - last : last - e.clientX);
+    last = e.clientX;
+  });
+  const release = () => {
+    if (!held || shelf.querySelector(":focus-visible")) return;
+    held = false;
+    run();
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  shelf.addEventListener("dragstart", (e) => e.preventDefault());
+
+  // A link reached with the keyboard is brought into view, and the shelf waits there.
+  shelf.addEventListener("focusin", (e) => {
+    const link = e.target as HTMLElement;
+    if (!ride || !link.matches(":focus-visible")) return;
+    held = true;
+    run();
+    shelf.scrollLeft = 0;
+    const panel = link.closest("li")!.getBoundingClientRect();
+    const whole = list.getBoundingClientRect();
+    const before = getComputedStyle(shelf).direction === "rtl" ? whole.right - panel.right : panel.left - whole.left;
+    ride.currentTime = 0;
+    shift(Math.max(0, before - 24));
+  });
+  shelf.addEventListener("focusout", () => {
+    held = false;
+    run();
+  });
+
+  // The panels are smaller on phones, so a turned or resized screen needs a new lap time.
+  let width = list.offsetWidth;
+  addEventListener("resize", () => {
+    if (!list.offsetWidth || list.offsetWidth === width) return;
+    width = list.offsetWidth;
+    start();
+  });
+  still.addEventListener("change", start);
+  start();
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    run();
+  }, { threshold: 0.3 }).observe(shelf);
+</script>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  .top p {
+    margin-top: 14px;
+    font-size: 1.125rem;
+  }
+  .control {
+    flex: none;
+    gap: 10px;
+    min-width: 7.5em;
+    min-height: 48px;
+    padding-inline: 20px;
+  }
+  .control[hidden] {
+    display: none;
+  }
+  .control svg {
+    fill: currentColor;
+  }
+  .arrow,
+  .paused .bars {
+    display: none;
+  }
+  .paused .arrow {
+    display: block;
+  }
+
+  .shelf {
+    overflow-x: auto;
+    padding-block: 4px 12px;
+  }
+  .shelf.moving {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .shelf.moving:active {
+    cursor: grabbing;
+  }
+  .track {
+    display: flex;
+    width: max-content;
+  }
+  ul,
+  .track :global(ul) {
+    display: flex;
+    gap: 24px;
+    padding-inline-end: 24px;
+  }
+  /* Until it moves, the first panel lines up with the page. */
+  .shelf:not(.moving) ul {
+    padding-inline: max(var(--gutter), (100vw - var(--wrap)) / 2);
+  }
+  li {
+    --phone: 200px;
+    display: grid;
+    grid-template: 100% / 270px auto;
+    gap: 52px;
+    height: 520px;
+    padding-inline: 48px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--tone);
+    color: var(--on);
+  }
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 48px;
+  }
+  img {
+    border-radius: 24%;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28), 0 10px 24px rgb(0 0 0 / 0.16);
+  }
+  h3 {
+    margin-top: auto;
+    color: inherit;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .type {
+    margin-block: 8px 16px;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .about a {
+    margin-top: 20px;
+    font-weight: 500;
+  }
+  .about :focus-visible {
+    outline-color: currentColor;
+  }
+  .pages {
+    display: flex;
+    gap: 20px;
+  }
+  /* The pages stand at different heights and run off the bottom of the panel. */
+  .pages > :global(:nth-child(1)) {
+    margin-top: 128px;
+  }
+  .pages > :global(:nth-child(2)) {
+    margin-top: 112px;
+  }
+  .pages > :global(:nth-child(3)) {
+    margin-top: 164px;
+  }
+  .note {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      margin-bottom: 28px;
+    }
+    .control {
+      min-width: 48px;
+      padding: 0;
+    }
+    .control span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    ul,
+    .track :global(ul) {
+      gap: 14px;
+      padding-inline-end: 14px;
+    }
+    li {
+      --phone: 148px;
+      grid-template: auto minmax(0, 1fr) / auto;
+      gap: 0;
+      height: 590px;
+      padding-inline: 24px;
+      border-radius: 24px;
+    }
+    .about {
+      width: min(300px, 100vw - 80px);
+      min-height: 296px;
+      padding-block: 24px 0;
+    }
+    .about img {
+      width: 60px;
+      height: 60px;
+    }
+    h3 {
+      margin-top: 20px;
+      font-size: 1.75rem;
+    }
+    .type {
+      margin-block: 4px 10px;
+      font-size: 1.0625rem;
+    }
+    .about a {
+      margin-top: 12px;
+    }
+    .pages {
+      gap: 14px;
+    }
+    .pages > :global(:nth-child(1)) {
+      margin-top: 28px;
+    }
+    .pages > :global(:nth-child(2)) {
+      margin-top: 8px;
+    }
+    .pages > :global(:nth-child(3)) {
+      margin-top: 44px;
+    }
+  }
+</style>

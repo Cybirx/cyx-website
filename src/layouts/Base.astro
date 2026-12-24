@@ -47,11 +47,12 @@ const company = {
         document.documentElement.dataset.theme =
           localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       } catch {}
-      // Arriving from the other language: start covered. LanguageChange.astro uncovers the page.
+      // Arriving from the other language: start empty. LanguageChange.astro brings the letters in.
       try {
         if (sessionStorage.getItem("place")) {
-          document.documentElement.dataset.switching = "arrive";
-          setTimeout(() => delete document.documentElement.dataset.switching, 4000);
+          const page = document.documentElement.dataset;
+          page.switching = "arrive";
+          setTimeout(() => page.switching === "arrive" && delete page.switching, 4000); // in case that script fails
         }
       } catch {}
     </script>

@@ -18,7 +18,7 @@ npm run check     # type check
 
 | What | Where |
 | --- | --- |
-| Prices, phone number, email, social links | `src/data/site.ts` |
+| Prices, phone number, email, social links, client apps | `src/data/site.ts` |
 | Every word on the site, English | `src/i18n/en.ts` |
 | Every word on the site, Arabic | `src/i18n/ar.ts` |
 | Colours, fonts and shadows for both themes | `src/styles/global.css` |
@@ -56,15 +56,15 @@ Two links are useful to send to a client:
 
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
 - **Changing theme:** the new theme spreads out from the button in the header.
-- **Changing language:** a violet band names the new language and crosses the page (`src/components/LanguageChange.astro`). The visitor keeps their place on the page, and the header keeps the same order in both languages.
+- **Changing language:** the letters slide away one by one and the letters of the new language slide in (`src/components/LanguageChange.astro`). `src/letters.ts` takes the text apart and keeps Arabic letters joined while they move. The visitor keeps their place on the page, and the header keeps the same order in both languages.
 - **Buttons:** violet, brighter on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
 - **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
 - **Order form:** opens WhatsApp or the visitor's email app with the request written out. Nothing is stored on a server.
+- **Work library:** one panel per app in `src/components/Library.astro`, moving in a loop. It starts when the visitor reaches it, has a pause button, and can be dragged. The pages in the phones are drawings in `src/components/screens/`.
 - **Opening scene:** the three screens on the floor are drawings in `src/components/Mock*.astro`, with sample data. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.
 
 ## Still to fill in
 
-- The name of the client with the green wave logo (`src/components/Clients.astro`).
-- The RoxCab logo. Add it to `public/clients/` and to `logos` in `src/data/site.ts`.
+- The pages of RoxCab, RoxCab Driver and Bzaar are samples. Redraw them from screenshots of the real apps. Rodi and Rodi Business follow their Google Play listings.

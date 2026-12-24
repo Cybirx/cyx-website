@@ -1,0 +1,23 @@
+---
+// A piece of a city map with a route on it.
+interface Props { color: string; car?: boolean }
+const { color, car } = Astro.props;
+---
+<svg class="map" viewBox="0 0 190 230" preserveAspectRatio="xMidYMid slice">
+  <rect width="190" height="230" fill="#e8ebf0" />
+  <path d="M112 0h50v52h-50zM0 150h46v80H0z" fill="#d3ead6" />
+  <path d="M-5 58h200M-5 142h200M52-5v240M104-5v240M168-5v240M-5 200 80 235M52 100h116" fill="none" stroke="#fff" stroke-width="9" />
+  <path d="M-5 20 195 190" stroke="#fff" stroke-width="13" />
+  <path d="M52 196v-54h52V62h40V44" fill="none" stroke={color} stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="52" cy="196" r="7" fill="#fff" stroke={color} stroke-width="4.500" />
+  <path d="M144 48c-9-11-13-16-13-22a13 13 0 0 1 26 0c0 6-4 11-13 22z" fill={color} /><circle cx="144" cy="26" r="4.500" fill="#fff" />
+  {car && <g transform="translate(104 98)"><circle r="17" fill="#fff" /><path d="M-6-9.500h12c1.500 0 2 1 2.300 2.500L9 0v9a1.500 1.500 0 0 1-1.500 1.500H6L5.500 8h-11L-6 10.500h-1.500A1.500 1.500 0 0 1-9 9V0l.7-7C-8-8.500-7.500-9.500-6-9.500zM-6-1.500H6l-.8-5h-10.400z" fill="#04070c" /></g>}
+</svg>
+
+<style>
+  .map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
