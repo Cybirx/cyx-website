@@ -1,12 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
-import { contact, packageIds, tierIds } from "../data/site";
+import { contact, languageIds, needIds, packageIds, tierIds } from "../data/site";
 import { useLang } from "../i18n";
-const { t, rtl } = useLang(Astro.currentLocale);
+import { maxLength, type RequestWords } from "../request";
+const { lang, t } = useLang(Astro.currentLocale);
 const o = t.order;
-
-const { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp } = o;
-const words = { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp, comma: rtl ? "،" : "," };
+const words: RequestWords = { order: o, packages: t.packages, tiers: t.tiers };
 ---
 <Base {...t.meta.order}>
   <div class="wrap page">
@@ -20,23 +19,20 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
       </dl>
     </div>
 
-    <form
-      data-words={JSON.stringify(words)}
-      data-whatsapp={contact.whatsapp}
-      data-email={contact.email}
-    >
+    <form class="sheet" method="post" action="/api/requests" data-words={JSON.stringify(words)} data-whatsapp={contact.whatsapp}>
+      <input type="hidden" name="lang" value={lang} />
       <fieldset class="choices">
         <legend>{o.package}</legend>
         {packageIds.map((id) => (
-          <label><input type="radio" name="package" value={id} data-name={t.packages[id].name} /><span>{t.packages[id].name}</span></label>
+          <label><input type="radio" name="package" value={id} /><span>{t.packages[id].name}</span></label>
         ))}
-        <label><input type="radio" name="package" value="unsure" data-name={o.unsure} checked /><span>{o.unsure}</span></label>
+        <label><input type="radio" name="package" value="unsure" checked /><span>{o.unsure}</span></label>
       </fieldset>
 
       <fieldset class="choices size" hidden>
         <legend>{o.size}</legend>
         {tierIds.map((id, i) => (
-          <label><input type="radio" name="size" value={id} data-name={t.tiers[id].name} checked={i === 0} /><span>{t.tiers[id].name}</span></label>
+          <label><input type="radio" name="size" value={id} checked={i === 0} /><span>{t.tiers[id].name}</span></label>
         ))}
         <output class="num"><span aria-hidden="true"></span><span class="sr-only"></span></output>
       </fieldset>
@@ -44,42 +40,68 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
       <div class="field">
         <label for="message">{o.message}</label>
         <p class="hint" id="message-hint">{o.messageHint}</p>
-        <textarea id="message" name="message" rows="5" aria-describedby="message-hint" required></textarea>
+        <textarea id="message" name="message" rows="5" maxlength={maxLength.message} aria-describedby="message-hint" required></textarea>
       </div>
+      <fieldset class="choices">
+        <legend>{o.needs} <small>({o.optional})</small></legend>
+        {needIds.map((id) => (
+          <label><input type="checkbox" name="needs" value={id} /><span>{o.needNames[id]}</span></label>
+        ))}
+      </fieldset>
+      <fieldset class="choices">
+        <legend>{o.languages} <small>({o.optional})</small></legend>
+        {languageIds.map((id) => (
+          <label><input type="checkbox" name="languages" value={id} /><span>{o.languageNames[id]}</span></label>
+        ))}
+      </fieldset>
       <div class="field">
         <label for="when">{o.when}</label>
-        <select id="when" name="when">{o.whenOptions.map((name) => <option>{name}</option>)}</select>
+        <select id="when" name="when">{o.whenOptions.map((name, i) => <option value={i}>{name}</option>)}</select>
+      </div>
+      <div class="field">
+        <label for="existing">{o.existing} <small>({o.optional})</small></label>
+        <input id="existing" name="existing" maxlength={maxLength.existing} inputmode="url" dir="ltr" placeholder="example.com" />
       </div>
 
       <div class="pair">
-        <div class="field"><label for="first">{o.first}</label><input id="first" name="first" autocomplete="given-name" required /></div>
-        <div class="field"><label for="last">{o.last}</label><input id="last" name="last" autocomplete="family-name" required /></div>
-        <div class="field"><label for="email">{o.email}</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" required /></div>
-        <div class="field"><label for="phone">{o.phone}</label><input id="phone" name="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+966 5…" required /></div>
+        <div class="field"><label for="first">{o.first}</label><input id="first" name="first" maxlength={maxLength.first} autocomplete="given-name" required /></div>
+        <div class="field"><label for="last">{o.last}</label><input id="last" name="last" maxlength={maxLength.last} autocomplete="family-name" required /></div>
+        <div class="field"><label for="email">{o.email}</label><input id="email" name="email" type="email" maxlength={maxLength.email} dir="ltr" autocomplete="email" required /></div>
+        <div class="field"><label for="phone">{o.phone}</label><input id="phone" name="phone" type="tel" maxlength={maxLength.phone} dir="ltr" autocomplete="tel" placeholder="+966 5…" required /></div>
       </div>
       <div class="field">
         <label for="company">{o.company} <small>({o.optional})</small></label>
-        <input id="company" name="company" autocomplete="organization" />
+        <input id="company" name="company" maxlength={maxLength.company} autocomplete="organization" />
       </div>
+      {/* Hidden from people. The Worker turns away requests that fill it in. */}
+      <input class="fax" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
       <div class="actions">
-        <button class="btn" type="submit" value="whatsapp">{o.sendWhatsapp}</button>
-        <button class="btn plain" type="submit" value="email">{o.sendEmail}</button>
+        <button class="btn" type="submit">{o.send}</button>
+        <p>{o.privacy}</p>
       </div>
       <p class="status" role="status"></p>
     </form>
+
+    <section class="sheet done" hidden>
+      <h2 tabindex="-1">{o.done}</h2>
+      <p>{o.doneText[0]} <bdi></bdi> {o.doneText[1]}</p>
+      <a class="btn plain" target="_blank" rel="noopener">{o.doneWhatsapp}</a>
+    </section>
   </div>
 
   <script>
     import { countPrice, setPrice, shownPrice } from "../count";
     import { formatPrice, prices, type PackageId, type Tier } from "../data/site";
+    import { answer, asText, clientName, describeRequest, type RequestWords } from "../request";
 
     const form = document.querySelector("form")!;
+    const done = document.querySelector<HTMLElement>(".done")!;
     const size = form.querySelector<HTMLElement>(".size")!;
     // The visible price counts. Screen readers get only the final one.
     const [visible, spoken] = form.querySelectorAll("output span");
     const status = form.querySelector<HTMLElement>(".status")!;
-    const words = JSON.parse(form.dataset.words!) as Record<string, string>;
+    const words: RequestWords = JSON.parse(form.dataset.words!);
 
     const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!;
 
@@ -105,40 +127,40 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
     showPrice();
     form.addEventListener("change", showPrice);
 
-    form.addEventListener("submit", (e) => {
+    /** Opens our WhatsApp chat with the whole request written out. */
+    function whatsappLink(data: FormData) {
+      const text = `${words.order.subject} ${clientName(data)}\n\n${asText(describeRequest(data, words))}`;
+      return `${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+    }
+
+    let sending = false;
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (sending) return;
+      sending = true;
+      status.textContent = words.order.sending;
       const data = new FormData(form);
-      const value = (name: string) => String(data.get(name) ?? "").trim();
-      const name = `${value("first")} ${value("last")}`;
-      const chosen = picked("package");
-      const price = currentPrice();
-      const line = (label: string, text: string) => (text ? `${words[label].replace(/[?؟]$/, "")}: ${text}` : "");
-      const text = [
-        `${words.subject} ${name}`,
-        "",
-        line("package", `${chosen.dataset.name}${price ? `${words.comma} ${picked("size").dataset.name} (${formatPrice(price)})` : ""}`),
-        line("company", value("company")),
-        line("when", value("when")),
-        line("email", value("email")),
-        line("phone", value("phone")),
-        "",
-        `${words.message}\n${value("message")}`,
-      ]
-        .filter((part, i) => part || i === 1 || i === 7)
-        .join("\n");
+      const sent = await fetch(form.action, { method: "POST", body: data, signal: AbortSignal.timeout(20_000) }).then(
+        (response) => response.ok,
+        () => false,
+      );
+      sending = false;
 
-      const byEmail = (e.submitter as HTMLButtonElement | null)?.value === "email";
-      const href = byEmail
-        ? `mailto:${form.dataset.email}?subject=${encodeURIComponent(`${words.subject} ${name}`)}&body=${encodeURIComponent(text)}`
-        : `${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
-
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = byEmail ? words.againEmail : words.againWhatsapp;
-      if (!byEmail) link.target = "_blank";
-      link.rel = "noopener";
-      status.replaceChildren(`${byEmail ? words.doneEmail : words.doneWhatsapp} `, link);
-      link.click();
+      if (!sent) {
+        const link = document.createElement("a");
+        link.href = whatsappLink(data);
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = words.order.failedLink;
+        status.replaceChildren(`${words.order.failed} `, link);
+        return;
+      }
+      done.querySelector("bdi")!.textContent = answer(data, "email");
+      done.querySelector("a")!.href = whatsappLink(data);
+      form.hidden = true;
+      done.hidden = false;
+      done.querySelector("h2")!.focus({ preventScroll: true });
+      done.scrollIntoView({ block: "center" });
     });
   </script>
 </Base>
@@ -180,13 +202,26 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
     letter-spacing: -0.015em;
   }
 
-  form {
+  .sheet {
     display: grid;
     gap: 26px;
     padding: clamp(24px, 3.4vw, 44px);
     border-radius: 24px;
     background: var(--paper);
     box-shadow: var(--lift-2);
+  }
+  .sheet[hidden] {
+    display: none;
+  }
+  .done {
+    justify-items: start;
+  }
+  .done h2 {
+    outline: 0;
+  }
+  .done bdi {
+    color: var(--ink);
+    overflow-wrap: anywhere;
   }
   legend,
   .field label {
@@ -271,7 +306,7 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
   .field textarea {
     resize: vertical;
   }
-  .field small {
+  form small {
     color: var(--muted);
     font-size: 1rem;
     font-weight: 400;
@@ -292,10 +327,17 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
   .field :user-invalid {
     border-color: var(--error);
   }
+  .fax {
+    position: absolute;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    gap: 12px 20px;
   }
   .status:empty {
     display: none;

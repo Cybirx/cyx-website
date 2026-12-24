@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cybirx-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page",
+    // Every other address is a file in dist/ and never starts the Worker.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "cybirx-requests" }],
+  "send_email": [{ "name": "EMAIL" }],
+  // 5 requests a minute from one address.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1", "simple": { "limit": 5, "period": 60 } }],
+  // Tries again to send emails that failed.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true }
+}

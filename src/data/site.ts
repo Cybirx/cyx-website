@@ -28,6 +28,12 @@ export const prices: Record<PackageId, Record<Tier, number>> = {
 };
 export const popular: PackageId = "website-apps";
 
+/** What a client can tick on the order form. Their names are in "order" in the language files. */
+export const needIds = ["payments", "accounts", "bookings", "cart", "maps", "chat"] as const;
+export type NeedId = (typeof needIds)[number];
+export const languageIds = ["ar", "en"] as const;
+export type LanguageId = (typeof languageIds)[number];
+
 export const formatPrice = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**

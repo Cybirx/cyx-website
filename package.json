@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check"
+    "preview": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "check": "astro check",
+    "deploy": "astro build && wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -18,6 +19,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   }
 }
