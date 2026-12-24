@@ -1,13 +1,12 @@
 ---
 // The X, drawn from the original artwork: black on light, white on dark.
-// `tone="light"` keeps it white, for surfaces that are dark in both themes.
 import XEdges from "./XEdges.astro";
-interface Props { tone?: "auto" | "light"; class?: string }
-const { tone = "auto", class: className } = Astro.props;
+interface Props { class?: string }
+const { class: className } = Astro.props;
 const half = "M0 0H146C177.500 0 207.500 14.600 229.500 34.600L406.300 194.800C442 226.400 455 280 455 326S442 425.600 406.300 457.200L229.500 617.400C207.500 637.400 177.500 652 146 652H0L361 326Z";
 ---
 <svg class={className} viewBox="0 0 910 652" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <g fill={tone === "light" ? "#fff" : "var(--mark)"}>
+  <g fill="var(--mark)">
     <path d={half} />
     <path d={half} transform="translate(910) scale(-1 1)" />
   </g>

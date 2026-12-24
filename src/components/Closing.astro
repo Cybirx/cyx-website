@@ -12,7 +12,7 @@ const { t, link } = useLang(Astro.currentLocale);
       <a class="btn" href={link("/request-order/")}>{t.ui.start}</a>
       <a class="btn plain" href={contact.whatsapp}>{t.closing.whatsapp}</a>
     </div>
-    <Mark tone="light" class="mark" />
+    <Mark class="mark" />
   </div>
 </section>
 
@@ -25,26 +25,21 @@ const { t, link } = useLang(Astro.currentLocale);
     overflow: hidden;
     padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
     border-radius: 24px;
-    background: var(--band);
-    /* The card is dark in both themes, so its buttons need their own colours. */
-    --paper: #2a3040;
-    --ink: #fff;
-    --line: #434b60;
-    color: #c3c6cf;
+    background: var(--closing);
     box-shadow: var(--lift-2);
   }
-  :global(:root:not([data-theme="dark"])) .card {
-    --paper: #04070c;
-    --line: #7030ef;
+  :global([data-theme="dark"]) .card {
+    /* One step lighter than the card, so the second button stands out from it. */
+    --paper: #2a3040;
+    --line: #434b60;
   }
   h2 {
-    color: #fff;
     font-size: clamp(2.5rem, 6vw, 4.75rem);
   }
   h2 .tail {
     display: block;
     padding-bottom: 0.08em;
-    color: #a9a9b3;
+    color: var(--closing-tail);
   }
   p {
     margin-top: 16px;

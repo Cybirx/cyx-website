@@ -26,6 +26,8 @@
   --violet-text: #5a1fd0;
   --violet-soft: #f1eafe;
   --band: #04070c;
+  --closing: #e6dcfd;
+  --closing-tail: #716a86;
   --error: #c22b3a;
 
   --btn: #7030ef;
@@ -81,6 +83,8 @@
   --violet-text: #c7b0ff;
   --violet-soft: #2a1f4d;
   --band: #171b26;
+  --closing: #171b26;
+  --closing-tail: #a9a9b3;
   --error: #ff8a94;
 
   --btn: #8549f7;

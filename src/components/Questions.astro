@@ -8,11 +8,49 @@ const { t } = useLang(Astro.currentLocale);
     {t.questions.items.map((item, i) => (
       <details open={i === 0}>
         <summary>{item.q}</summary>
-        <p>{item.a}</p>
+        <div class="answer"><p>{item.a}</p></div>
       </details>
     ))}
   </div>
 </section>
+
+<script>
+  // Slides an answer open and shut. A click halfway turns it round from where it is.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const item of document.querySelectorAll<HTMLDetailsElement>("#questions details")) {
+    const answer = item.querySelector<HTMLElement>(".answer")!;
+    let motion: Animation | undefined;
+
+    item.querySelector("summary")!.addEventListener("click", (e) => {
+      if (still.matches) return;
+      e.preventDefault();
+
+      const opening = !item.open || item.hasAttribute("data-closing");
+      const height = () => answer.getBoundingClientRect().height;
+      const from = item.open ? height() : 0;
+      motion?.cancel();
+      item.open = true;
+      item.toggleAttribute("data-closing", !opening);
+      const full = height();
+
+      const current = (motion = answer.animate(
+        {
+          height: [`${from}px`, `${opening ? full : 0}px`],
+          opacity: [from / full, opening ? 1 : 0],
+        },
+        { duration: 340, easing: "cubic-bezier(0.3, 0.7, 0.1, 1)", fill: "forwards" },
+      ));
+      current.onfinish = () => {
+        if (!opening) {
+          item.open = false;
+          item.removeAttribute("data-closing");
+        }
+        current.cancel();
+      };
+    });
+  }
+</script>
 
 <style>
   section {
@@ -56,15 +94,23 @@ const { t } = useLang(Astro.currentLocale);
     border: solid var(--violet);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
-    transition: transform 0.15s;
+    transition: transform 0.34s cubic-bezier(0.3, 0.7, 0.1, 1), margin 0.34s cubic-bezier(0.3, 0.7, 0.1, 1);
   }
-  details[open] summary::after {
-    margin-top: 10px;
+  details[open]:not([data-closing]) summary::after {
+    margin-block-start: 10px;
     transform: rotate(225deg);
+  }
+  .answer {
+    overflow: hidden;
   }
   p {
     max-width: 64ch;
     padding-bottom: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
   }
   @media (max-width: 860px) {
     section {
