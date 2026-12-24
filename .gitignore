@@ -2,3 +2,6 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# Licensed font: may be used on the site, but its files may not be shared publicly.
+src/fonts/*.otf

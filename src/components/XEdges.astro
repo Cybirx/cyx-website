@@ -1,0 +1,20 @@
+---
+// The violet edge of the X. It fades out on the rounded corners, as in the
+// original artwork. Drawn once for the top left arm and mirrored to the others.
+// Coordinates are those of Mark.astro.
+import { uid } from "../uid";
+const id = uid("x");
+const mirrors = ["1 1", "-1 1", "1 -1", "-1 -1"];
+---
+<defs>
+  <linearGradient id={`${id}-fade`} gradientUnits="userSpaceOnUse" x1="154" y1="6" x2="232" y2="-21">
+    <stop stop-color="#7030ef" />
+    <stop offset="1" stop-color="#7030ef" stop-opacity="0" />
+  </linearGradient>
+  <clipPath id={`${id}-arm`}><path d="M0 0H146C177.500 0 207.500 14.600 229.500 34.600L248 51.400V224Z" /></clipPath>
+</defs>
+{mirrors.map((scale) => (
+  <g transform={`translate(455 326) scale(${scale}) translate(-455 -326)`}>
+    <path clip-path={`url(#${id}-arm)`} fill="none" stroke={`url(#${id}-fade)`} stroke-width="26" stroke-miterlimit="10" d="M361 326L0 0H146C177.500 0 207.500 14.600 229.500 34.600L406 195" />
+  </g>
+))}

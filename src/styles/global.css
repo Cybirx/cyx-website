@@ -31,6 +31,7 @@
   --btn: #04070c;
   --btn-hover: #1b1233;
   --btn-text: #fff;
+  --mark: #000;
 
   /* Sample screens */
   --m-paper: #fff;
@@ -82,9 +83,10 @@
   --band: #171b26;
   --error: #ff8a94;
 
-  --btn: #f5f6f8;
-  --btn-hover: #ddd2ff;
-  --btn-text: #04070c;
+  --btn: #7030ef;
+  --btn-hover: #8549f7;
+  --btn-text: #fff;
+  --mark: #fff;
 
   --m-paper: #171b26;
   --m-soft: #10141d;
@@ -105,8 +107,8 @@
 }
 
 :root:lang(ar) {
-  --sans: "Digits", "Geist Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --serif: "Aref Ruqaa", serif;
+  --sans: "Digits", "Thmanyah Sans", "Geist Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --serif: var(--sans);
 }
 
 *,
@@ -236,7 +238,7 @@ textarea {
   top: 12px;
 }
 
-/* Buttons: black with a violet edge, like the X in the logo. */
+/* Buttons: black with a violet edge on white, violet on dark. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -302,6 +304,7 @@ html:lang(ar) h3 {
 }
 html:lang(ar) .tail {
   font-style: normal;
+  font-weight: 300;
   font-size: 1em;
   line-height: 1.35;
 }

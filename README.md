@@ -25,6 +25,18 @@ npm run check     # type check
 
 A price is written once and appears in both languages. The two language files have the same shape, and `npm run check` fails if one of them is missing something.
 
+## The Arabic font
+
+The Arabic pages are designed for Thmanyah Sans. Its licence allows use on a website but does not allow its files to be shared, so they are **not in this repository**. Without them the Arabic pages fall back to IBM Plex Sans Arabic.
+
+To build with the font, download it from [font.thmanyah.com](https://font.thmanyah.com) and copy these three files into `src/fonts/`:
+
+- `thmanyahsans-Light.otf`
+- `thmanyahsans-Regular.otf`
+- `thmanyahsans-Medium.otf`
+
+Git ignores them there. The build packs them into `/ar/fonts.css`, which only the Arabic pages load.
+
 ## Pages
 
 | Page | English | Arabic |
@@ -43,6 +55,8 @@ Two links are useful to send to a client:
 ## How things work
 
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
+- **Buttons:** black on the white theme and violet on the dark theme. The colours are the `--btn` values in `global.css`.
+- **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
 - **Order form:** opens WhatsApp or the visitor's email app with the request written out. Nothing is stored on a server.
 - **Opening scene:** the three screens on the floor are drawings in `src/components/Mock*.astro`, with sample data. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.

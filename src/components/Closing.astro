@@ -9,8 +9,8 @@ const { t, link } = useLang(Astro.currentLocale);
     <h2 id="closing-title">{t.closing.title} <span class="tail">{t.closing.tail}</span></h2>
     <p>{t.closing.text}</p>
     <div class="actions">
-      <a class="btn plain" href={link("/request-order/")}>{t.ui.start}</a>
-      <a class="btn" href={contact.whatsapp}>{t.closing.whatsapp}</a>
+      <a class="btn" href={link("/request-order/")}>{t.ui.start}</a>
+      <a class="btn plain" href={contact.whatsapp}>{t.closing.whatsapp}</a>
     </div>
     <Mark tone="light" class="mark" />
   </div>
@@ -26,15 +26,19 @@ const { t, link } = useLang(Astro.currentLocale);
     padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
     border-radius: 24px;
     background: var(--band);
-    /* Always dark, so the buttons keep their light-theme colours. */
-    --btn: #04070c;
-    --btn-hover: #1b1233;
-    --btn-text: #fff;
-    --paper: #fff;
-    --ink: #04070c;
-    --line: transparent;
+    /* The card is dark in both themes, so its buttons need their own colours. */
+    --paper: #2a3040;
+    --ink: #fff;
+    --line: #434b60;
     color: #c3c6cf;
     box-shadow: var(--lift-2);
+  }
+  :global(:root:not([data-theme="dark"])) .card {
+    --btn: #fff;
+    --btn-hover: #e6dcff;
+    --btn-text: #04070c;
+    --paper: #04070c;
+    --line: #7030ef;
   }
   h2 {
     color: #fff;
@@ -59,19 +63,19 @@ const { t, link } = useLang(Astro.currentLocale);
   }
   .card :global(.mark) {
     position: absolute;
-    inset-inline-end: -4%;
+    inset-inline-end: 7%;
     top: 50%;
-    width: 44%;
+    width: 34%;
     max-width: none;
     transform: translateY(-50%);
   }
   @media (max-width: 1020px) {
     .card {
-      padding-bottom: 46%;
+      padding-bottom: calc(43% + 88px);
     }
     .card :global(.mark) {
-      inset: auto 0 -13%;
-      width: 62%;
+      inset: auto 0 44px;
+      width: 60%;
       margin-inline: auto;
       transform: none;
     }
