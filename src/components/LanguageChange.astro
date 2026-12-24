@@ -1,116 +1,166 @@
 ---
-// Changing language: the letters on screen slide away one after another, and the letters of the
-// new language slide in behind them. To Arabic everything moves right, to English it moves left.
+// Changing language: the words move right and come back as Arabic, or move left and come back as English.
+// A title goes halfway to its side in the other language, and the new title comes the rest of the way.
+// The old page plays "leave", the browser opens the new page, and the new page plays "arrive". These are
+// plain animations of the page's own elements. Cross-document view transitions look similar, but Chromium
+// sometimes loses its picture of the old page and flashes white.
+// This goes in <head>: "pagereveal" comes before the page's own scripts.
 ---
-<script>
-  import { takeApart } from "../letters";
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    let saved = ""; // what to put back on the other page
+    try {
+      saved = sessionStorage.getItem("language-change") || "";
+      sessionStorage.removeItem("language-change");
+      if (saved) {
+        // Nothing is shown until the whole page and its font are here.
+        root.dataset.switching = "";
+        document.write('<link rel="expect" href="#end" blocking="render">');
+        if (root.lang === "ar") document.write('<link rel="stylesheet" href="/ar/fonts.css">');
+      }
+    } catch {}
 
-  const root = document.documentElement;
-  const link = document.querySelector<HTMLAnchorElement>("a.language")!;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // Everything but the logo: the pictures, cards and buttons behind the letters.
-  const surfaces = document.querySelectorAll<HTMLElement>("main, footer, header .links, header .tools");
+    // The visitor's place is the section they are looking at: where its top is or, further down, how far
+    // through it they are. Both languages have the same sections, choices and questions in the same order.
+    const sections = () => [...document.querySelectorAll("main > *")].filter((s) => s.offsetHeight);
+    const choices = () => [...document.querySelectorAll("main input[type=radio]")];
+    const questions = () => [...document.querySelectorAll("main details")];
+    const save = () => {
+      const all = sections();
+      const section = Math.max(0, all.findLastIndex((s) => s.getBoundingClientRect().top <= innerHeight * 0.4));
+      const { top, height } = all[section].getBoundingClientRect();
+      return JSON.stringify({
+        section,
+        top,
+        part: top / height,
+        chosen: choices().map((c) => c.checked),
+        open: questions().map((q) => q.open),
+      });
+    };
+    const putBack = ({ chosen, open }) => {
+      choices().forEach((c, i) => {
+        if (c.checked || !chosen[i]) return;
+        c.checked = true;
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      questions().forEach((q, i) => (q.open = open[i]));
+    };
+    const goTo = ({ section, top, part }) => {
+      const box = sections()[section]?.getBoundingClientRect();
+      if (box) scrollTo({ top: scrollY + box.top - (top > 0 ? top : part * box.height), behavior: "instant" });
+    };
 
-  let undo = () => {};
-  function move(coming: boolean, arabic: boolean) {
-    const side = arabic ? 1 : -1;
-    const running: Animation[] = [];
-    const fade = coming ? [0, 1] : [1, 0];
-    const { letters, putBack } = still.matches ? { letters: [], putBack() {} } : takeApart();
-
-    const spread = coming ? 420 : 260;
-    for (const { el, turn } of letters) {
-      const away = `translateX(${(coming ? -1.1 : 1.1) * side}em)`;
-      running.push(
-        el.animate(
-          { opacity: fade, transform: coming ? [away, "none"] : ["none", away] },
-          {
-            duration: coming ? 520 : 300,
-            // The letter nearest the way out goes first.
-            delay: coming ? 60 + turn * spread : (1 - turn) * spread,
-            easing: coming ? "cubic-bezier(0.1, 0.7, 0.2, 1)" : "cubic-bezier(0.5, 0, 0.9, 0.5)",
-            fill: "both",
-          },
-        ),
+    // Everything on the screen that changes with the language: words, and pictures as a whole.
+    const stays = ".logo, .colours, .menu nav, .sr-only, script, style";
+    const picture = ".phones, .floor.shadows, [aria-hidden=true], svg, img, input, select, textarea";
+    const hasWords = (el) =>
+      [...el.childNodes].some((n) =>
+        n.nodeType === 3 ? n.data.trim() : n.nodeType === 1 && n.textContent.trim() && getComputedStyle(n).display.startsWith("inline"),
       );
-    }
-    for (const el of surfaces) {
-      const delay = letters.length && !coming ? 330 : 0;
-      running.push(el.animate({ opacity: fade }, { duration: coming ? 300 : 230, delay, fill: "both" }));
-    }
-    undo = () => {
-      putBack();
-      for (const animation of running) animation.cancel();
+    const onScreen = () => {
+      const found = [];
+      const look = (el) => {
+        if (el.matches(stays)) return;
+        // Fading a 3D group as a whole would flatten it.
+        if (getComputedStyle(el).transformStyle === "preserve-3d") return [...el.children].forEach(look);
+        const whole = el.matches(picture) || getComputedStyle(el.parentElement).transformStyle === "preserve-3d";
+        const words = !whole && hasWords(el);
+        if (!words && !whole) return [...el.children].forEach(look);
+        const box = el.getBoundingClientRect();
+        if (box.width && box.bottom > 0 && box.top < innerHeight) found.push({ el, box, words });
+      };
+      document.querySelectorAll("header, main, footer").forEach(look);
+      return found;
+    };
+
+    let playing = [];
+    const stop = () => {
+      playing.forEach((a) => a.cancel());
+      playing = [];
       delete root.dataset.switching;
     };
-    return Promise.allSettled(running.map((animation) => animation.finished));
-  }
+    // way: 1 is to the right. Lower lines start a little later.
+    const play = (leaving, way) => {
+      playing.push(
+        ...onScreen().map(({ el, box, words }) => {
+          let far = words ? 40 : 0;
+          if (el.matches("h1, h2")) {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            far = Math.max(far, (el.parentElement.clientWidth - range.getBoundingClientRect().width) / 2);
+          }
+          const away = { opacity: 0, ...(far && { translate: `${far * way * (leaving ? 1 : -1)}px` }) };
+          const here = { opacity: getComputedStyle(el).opacity, ...(far && { translate: "0px" }) };
+          return el.animate(leaving ? [here, away] : [away, here], {
+            duration: leaving ? 280 : 520,
+            delay: (Math.max(0, box.top) / innerHeight) * 80,
+            easing: leaving ? "cubic-bezier(0.5, 0, 0.9, 0.6)" : "cubic-bezier(0.1, 0.7, 0.2, 1)",
+            fill: "both",
+          });
+        }),
+      );
+      return Promise.allSettled(playing.map((a) => a.finished));
+    };
 
-  // The visitor's place, as a section and how far through it they are. Both languages have the same sections.
-  const sections = [...document.querySelectorAll<HTMLElement>("main > *")].filter((s) => s.offsetHeight);
-  const top = document.querySelector("header")!.offsetHeight;
-  const place = () => {
-    const i = Math.max(0, sections.findLastIndex((s) => s.getBoundingClientRect().top <= top));
-    const box = sections[i].getBoundingClientRect();
-    return `${i} ${(top - box.top) / box.height}`;
-  };
-  const goTo = (saved: string) => {
-    const [i, part] = saved.split(" ").map(Number);
-    const box = sections[i]?.getBoundingClientRect();
-    if (box) scrollTo({ top: scrollY + box.top + part * box.height - top, behavior: "instant" });
-  };
+    const arrive = async () => {
+      if (!saved) return stop();
+      const place = JSON.parse(saved);
+      saved = "";
+      putBack(place);
+      goTo(place);
+      if (still.matches) return stop();
+      play(false, root.lang === "ar" ? 1 : -1);
+      playing.forEach((a) => a.pause());
+      delete root.dataset.switching;
+      // The Arabic font can change the height of the lines.
+      await Promise.race([document.fonts.ready, wait(400)]);
+      stop();
+      goTo(place);
+      await play(false, root.lang === "ar" ? 1 : -1);
+      stop();
+    };
+    if ("onpagereveal" in window) addEventListener("pagereveal", arrive);
+    else addEventListener("DOMContentLoaded", arrive);
+    addEventListener("pageshow", (e) => e.persisted && stop()); // the Back button
 
-  let left = false;
-  link.addEventListener("click", async (e) => {
-    if (left || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (root.dataset.switching) return;
+    // The Arabic font is large, so it is fetched when the pointer comes near the link.
+    let font;
+    const getFont = () => (font ??= fetch("/ar/fonts.css").then((file) => file.text()).catch(() => {}));
+    document.addEventListener("pointerover", (e) => e.target.closest?.("a.language[lang=ar]") && getFont());
 
-    try {
-      sessionStorage.setItem("place", place());
-    } catch {}
-    root.dataset.switching = "leave";
-    await move(false, link.lang === "ar");
-    left = true;
-    link.click();
-  });
-
-  async function arrive() {
-    let saved: string | null = null;
-    try {
-      saved = sessionStorage.getItem("place");
-      sessionStorage.removeItem("place");
-    } catch {}
-
-    // The letters are measured in their own font, so give it a moment to arrive.
-    const loaded = new Promise((done) => {
-      if (document.readyState === "complete") done(null);
-      else addEventListener("load", done, { once: true });
+    const open = (href) => location.assign(href);
+    document.addEventListener("click", async (e) => {
+      const link = e.target.closest?.("a.language");
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if ("switching" in root.dataset) return;
+      stop();
+      root.dataset.switching = "leaving";
+      saved = save();
+      try {
+        sessionStorage.setItem("language-change", saved);
+      } catch {}
+      await Promise.all([
+        !still.matches && play(true, link.lang === "ar" ? 1 : -1),
+        link.lang === "ar" && Promise.race([getFont(), wait(1000)]),
+      ]);
+      open(link.href);
+      await wait(6000);
+      if (root.dataset.switching === "leaving") stop(); // the page did not load
     });
-    await Promise.race([loaded.then(() => document.fonts.ready), new Promise((done) => setTimeout(done, 700))]);
-
-    if (saved) goTo(saved);
-    const done = move(true, root.lang === "ar");
-    root.dataset.switching = "in";
-    await done;
-    undo();
-  }
-  if (root.dataset.switching === "arrive") arrive();
-
-  // Going back can bring this page out of the browser's memory, still empty.
-  addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
-    left = false;
-    undo();
-  });
+  })();
 </script>
 
 <style is:global>
-  /* Letters slide past the edge of the screen without making the page wider. */
-  html[data-switching] {
-    overflow-x: clip;
-  }
-  html[data-switching="arrive"] :is(main, footer, header .links, header .tools) {
+  html[data-switching=""] :is(main, footer, header nav) {
     opacity: 0;
+  }
+  /* Moving words may reach past the edge of a phone. */
+  header,
+  footer {
+    overflow-x: clip;
   }
 </style>

@@ -56,15 +56,18 @@ Two links are useful to send to a client:
 
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
 - **Changing theme:** the new theme spreads out from the button in the header.
-- **Changing language:** the letters slide away one by one and the letters of the new language slide in (`src/components/LanguageChange.astro`). `src/letters.ts` takes the text apart and keeps Arabic letters joined while they move. The visitor keeps their place on the page, and the header keeps the same order in both languages.
+- **Changing language:** the words move out to the right and come back as Arabic, or out to the left and come back as English (`src/components/LanguageChange.astro`). The visitor keeps their place on the page, the app they picked in the library and the project size. The header keeps the same order in both languages.
 - **Buttons:** violet, brighter on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
 - **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
 - **Order form:** opens WhatsApp or the visitor's email app with the request written out. Nothing is stored on a server.
-- **Work library:** one panel per app in `src/components/Library.astro`, moving in a loop. It starts when the visitor reaches it, has a pause button, and can be dragged. The pages in the phones are drawings in `src/components/screens/`.
+- **Work library:** `src/components/Library.astro`. Three phones stay in place while the apps' pages slide through them, and the background opens out in the app's own colour. The line around the chosen icon shows the time left, 6 seconds for each app. It starts when the visitor reaches it. There is a pause button, and visitors can press an icon, use the arrow keys or swipe.
+- **Adding an app to the library:** add it to `apps` in `src/data/site.ts` with its colour, add its words to `library` in `src/i18n/en.ts` and `ar.ts`, put its icon in `public/clients/` and three pages in both languages in `public/work/` (660 × 1434 WebP, the whole screen with the status bar).
+- **App pages:** rendered from the apps' own code with sample data, on a 440 × 956 pt screen. The street map in RoxCab and RoxDriver is a drawing, because the live map needs a key.
+- **The phone:** `public/iphone-18-pro-max.svg`, drawn to Apple's published size and screen for the iPhone 18 Pro Max. The size of the Dynamic Island is an estimate.
 - **Opening scene:** the three screens on the floor are drawings in `src/components/Mock*.astro`, with sample data. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.
 
 ## Still to fill in
 
-- The pages of RoxCab, RoxCab Driver and Bzaar are samples. Redraw them from screenshots of the real apps. Rodi and Rodi Business follow their Google Play listings.
+- Store links for RoxCab, RoxDriver and Bzaar (`store` in `src/data/site.ts`).

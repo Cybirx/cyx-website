@@ -1,183 +1,295 @@
 ---
-// The work library: one panel per app, in the app's own colour, with three of its pages.
-// With JavaScript the shelf moves by itself in a loop. Without it, or with reduced motion, it scrolls.
+// The work library: three phones that stay where they are while the apps change inside them.
+// The background opens out from the phones in the colour of the app on show.
+// Choosing an app is plain HTML and CSS (radio buttons). The script only moves to the next one by itself.
 import { apps } from "../data/site";
 import { useLang } from "../i18n";
-import Rodi from "./screens/Rodi.astro";
-import RodiBusiness from "./screens/RodiBusiness.astro";
-import RoxCab from "./screens/RoxCab.astro";
-import RoxCabDriver from "./screens/RoxCabDriver.astro";
-import Bzaar from "./screens/Bzaar.astro";
 
-const { t } = useLang(Astro.currentLocale);
+const { t, lang } = useLang(Astro.currentLocale);
 const l = t.library;
-const screens = { rodi: Rodi, business: RodiBusiness, roxcab: RoxCab, driver: RoxCabDriver, bzaar: Bzaar };
+
+// One rule per app: everything that belongs to the chosen app gets --shown: 1.
+const chosen = apps
+  .map(({ id, tone, on }) => {
+    const when = `.library:has([value="${id}"]:checked)`;
+    return `${when}{--tone:${tone};--on:${on}}${when} [data-app="${id}"]{--shown:1;visibility:visible}`;
+  })
+  .join("");
 ---
-<section class="section" id="work" aria-labelledby="work-title">
-  <div class="wrap top">
-    <div>
+<section class="library" id="work" aria-labelledby="work-title">
+  <div class="colours" aria-hidden="true">
+    {apps.map((app) => <div data-app={app.id} style={`background:${app.tone}`}></div>)}
+  </div>
+  <div class="wrap layout">
+    <div class="top">
       <h2 id="work-title">{l.title}</h2>
       <p>{l.text}</p>
     </div>
-    <button class="btn plain control" type="button" data-pause={l.pause} data-play={l.play} hidden>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="bars" d="M4 2.500h2.600v11H4zM9.400 2.500H12v11H9.400z" /><path class="arrow" d="M4 2.200v11.600L13.500 8z" /></svg>
-      <span>{l.pause}</span>
-    </button>
-  </div>
-  <div class="shelf" tabindex="0" role="group" aria-labelledby="work-title">
-    <div class="track">
-      <ul>
-        {apps.map((app) => {
-          const Screens = screens[app.id];
-          const words = l[app.id];
-          return (
-            <li style={`--tone:${app.tone};--on:${app.on}`} data-layer="card">
-              <div class="about">
-                <img src={app.icon} alt="" width="76" height="76" />
-                <h3>{words.name}</h3>
-                <p class="type">{words.type}</p>
-                <p>{words.text}</p>
-                {"store" in app && <a href={app.store}>{l.store}</a>}
-              </div>
-              <div class="pages" aria-hidden="true"><Screens /></div>
-            </li>
-          );
-        })}
-      </ul>
+    <div class="about">
+      {apps.map((app) => (
+        <div data-app={app.id}>
+          <h3>{l[app.id].name}</h3>
+          <p class="type">{l[app.id].type}</p>
+          <p>{l[app.id].text}</p>
+          {"store" in app && <a href={app.store}>{l.store}</a>}
+        </div>
+      ))}
+    </div>
+    <div class="phones">
+      {[1, 0, 2].map((n) => (
+        <div class:list={["phone", { middle: n === 0 }]} style={`--turn:${n}`}>
+          <div class="glass">
+            {apps.map((app) => (
+              <img
+                data-app={app.id}
+                src={`/work/${app.pages[n]}-${lang}.webp`}
+                alt={`${l[app.id].name}: ${l[app.id].pages[n]}`}
+                width="660"
+                height="1434"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            ))}
+          </div>
+          <img class="frame" src="/iphone-18-pro-max.svg" alt="" width="479" height="986" draggable="false" />
+        </div>
+      ))}
+    </div>
+    <div class="choose">
+      <button class="control" type="button" aria-label={l.pause} data-pause={l.pause} data-play={l.play} hidden>
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path class="bars" d="M4 2.500h2.600v11H4zM9.400 2.500H12v11H9.400z" /><path class="arrow" d="M4 2.200v11.600L13.500 8z" /></svg>
+      </button>
+      <fieldset>
+        <legend class="sr-only">{l.choose}</legend>
+        {apps.map((app, i) => (
+          <label data-app={app.id}>
+            <input class="sr-only" type="radio" name="app" value={app.id} checked={i === 0} />
+            <img src={app.icon} alt="" width="52" height="52" />
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1.500" y="1.500" width="61" height="61" rx="19" pathLength="1" /><rect class="time" x="1.500" y="1.500" width="61" height="61" rx="19" pathLength="1" /></svg>
+            <span class="sr-only">{l[app.id].name}</span>
+          </label>
+        ))}
+      </fieldset>
     </div>
   </div>
-  <p class="wrap note">{l.note}</p>
+  <style is:inline set:html={chosen}></style>
 </section>
 
 <script>
-  const shelf = document.querySelector<HTMLElement>(".shelf")!;
-  const track = shelf.querySelector<HTMLElement>(".track")!;
-  const list = track.querySelector("ul")!;
-  const heading = document.querySelector<HTMLElement>("#work .top")!;
-  const control = heading.querySelector<HTMLButtonElement>(".control")!;
+  const library = document.querySelector<HTMLElement>(".library")!;
+  const apps = [...library.querySelectorAll<HTMLInputElement>("[name=app]")];
+  const control = library.querySelector<HTMLButtonElement>(".control")!;
+  const phones = library.querySelector<HTMLElement>(".phones")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const SPEED = 62; // pixels a second
 
-  let ride: Animation | undefined;
   let seen = false; // it waits until the visitor reaches it
   let paused = false; // by the button
-  let held = false; // by a drag, or by the keyboard being on a link inside
+  const rest = () => library.classList.toggle("resting", !seen || paused || !!library.querySelector("input:focus-visible, .about :focus-visible"));
 
-  const run = () => (!seen || paused || held ? ride?.pause() : ride?.play());
+  const go = (steps: number) => {
+    const now = apps.findIndex((app) => app.checked);
+    apps[(now + steps + apps.length) % apps.length].checked = true;
+  };
 
-  function start() {
-    ride?.cancel();
-    ride = undefined;
-    track.querySelector("ul + ul")?.remove();
+  // The line around the chosen icon is the clock: when it has gone all the way round, the next app comes.
+  library.addEventListener("animationend", (e) => {
+    if ((e.target as Element).matches(".time")) go(1);
+  });
+
+  const start = () => {
+    library.classList.toggle("moving", !still.matches);
     control.hidden = still.matches;
-    shelf.classList.toggle("moving", !still.matches);
-    if (still.matches) return shelf.setAttribute("tabindex", "0");
-
-    // A second copy follows the first, so the end of the list meets its beginning.
-    const copy = list.cloneNode(true) as HTMLElement;
-    copy.setAttribute("aria-hidden", "true");
-    copy.inert = true;
-    track.append(copy);
-    shelf.removeAttribute("tabindex");
-    shelf.scrollLeft = 0;
-    const way = getComputedStyle(shelf).direction === "rtl" ? 1 : -1;
-    ride = track.animate(
-      { transform: ["none", `translateX(${50 * way}%)`] },
-      { duration: (list.offsetWidth / SPEED) * 1000, iterations: Infinity },
-    );
-    // The first panel starts in line with the heading above it.
-    shift(-heading.getBoundingClientRect().left);
-    run();
-  }
-
-  /** Moves the shelf by a number of pixels, forwards or back, round the loop. */
-  function shift(pixels: number) {
-    if (!ride) return;
-    const lap = Number(ride.effect!.getTiming().duration);
-    const now = Number(ride.currentTime ?? 0) + (pixels / list.offsetWidth) * lap;
-    ride.currentTime = ((now % lap) + lap) % lap;
-  }
+  };
+  still.addEventListener("change", start);
+  start();
+  rest();
 
   control.addEventListener("click", () => {
     paused = !paused;
     control.classList.toggle("paused", paused);
-    control.querySelector("span")!.textContent = paused ? control.dataset.play! : control.dataset.pause!;
-    run();
+    control.ariaLabel = (paused ? control.dataset.play : control.dataset.pause)!;
+    rest();
+  });
+  library.addEventListener("focusin", rest);
+  library.addEventListener("focusout", () => setTimeout(rest));
+
+  // A swipe on the phones changes the app, in the reading direction.
+  let from = 0;
+  phones.addEventListener("pointerdown", (e) => {
+    from = e.clientX;
+    phones.setPointerCapture(e.pointerId);
+  });
+  phones.addEventListener("pointerup", (e) => {
+    const moved = e.clientX - from;
+    if (Math.abs(moved) > 40) go(moved < 0 === (document.dir !== "rtl") ? 1 : -1);
   });
 
-  // Dragging moves the shelf by hand.
-  let last = 0;
-  shelf.addEventListener("pointerdown", (e) => {
-    if (!ride || e.button) return;
-    last = e.clientX;
-    held = true;
-    run();
-  });
-  addEventListener("pointermove", (e) => {
-    if (!held || !e.buttons) return;
-    shift(getComputedStyle(shelf).direction === "rtl" ? e.clientX - last : last - e.clientX);
-    last = e.clientX;
-  });
-  const release = () => {
-    if (!held || shelf.querySelector(":focus-visible")) return;
-    held = false;
-    run();
-  };
-  addEventListener("pointerup", release);
-  addEventListener("pointercancel", release);
-  shelf.addEventListener("dragstart", (e) => e.preventDefault());
-
-  // A link reached with the keyboard is brought into view, and the shelf waits there.
-  shelf.addEventListener("focusin", (e) => {
-    const link = e.target as HTMLElement;
-    if (!ride || !link.matches(":focus-visible")) return;
-    held = true;
-    run();
-    shelf.scrollLeft = 0;
-    const panel = link.closest("li")!.getBoundingClientRect();
-    const whole = list.getBoundingClientRect();
-    const before = getComputedStyle(shelf).direction === "rtl" ? whole.right - panel.right : panel.left - whole.left;
-    ride.currentTime = 0;
-    shift(Math.max(0, before - 24));
-  });
-  shelf.addEventListener("focusout", () => {
-    held = false;
-    run();
-  });
-
-  // The panels are smaller on phones, so a turned or resized screen needs a new lap time.
-  let width = list.offsetWidth;
-  addEventListener("resize", () => {
-    if (!list.offsetWidth || list.offsetWidth === width) return;
-    width = list.offsetWidth;
-    start();
-  });
-  still.addEventListener("change", start);
-  start();
   new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    run();
-  }, { threshold: 0.3 }).observe(shelf);
+    // The other apps' pages are fetched now, so that none of them slides in empty.
+    if (seen) for (const page of phones.querySelectorAll("img")) page.loading = "eager";
+    rest();
+  }, { threshold: 0.35 }).observe(library);
 </script>
 
 <style>
-  .top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 48px;
+  .library {
+    --slide: 0.85s;
+    --ease: cubic-bezier(0.6, 0, 0.12, 1);
+    position: relative;
+    overflow: hidden;
+    margin-block: calc(var(--section) / 2);
+    padding-block: clamp(56px, 7vw, 96px);
+    background: var(--tone);
+    color: var(--on);
+    transition: color 0.35s 0.15s, background-color var(--slide);
+  }
+
+  /* What belongs to the chosen app comes in on top. What was there before waits underneath until it is covered. */
+  .colours {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+  }
+  .colours > *,
+  .glass > * {
+    position: absolute;
+    inset: 0;
+    z-index: var(--shown, 0);
+    visibility: hidden;
+    transition: calc(var(--shown, 0) * var(--slide)) var(--ease) calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s));
+  }
+  .colours > * {
+    transition-property: clip-path, visibility, z-index;
+    transition-delay: calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s)), calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s)), 0s;
+    clip-path: circle(calc(var(--shown, 0) * 106%) at var(--at));
+    --at: 68% 50%;
+  }
+  .colours > *:dir(rtl) {
+    --at: 32% 50%;
+  }
+
+  .layout {
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 400px) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  h2,
+  h3 {
+    color: inherit;
   }
   .top p {
     margin-top: 14px;
     font-size: 1.125rem;
   }
-  .control {
+
+  .about {
+    display: grid;
+    align-self: center;
+    padding-block: 32px;
+  }
+  .about > * {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: var(--shown, 0);
+    translate: 0 calc((1 - var(--shown, 0)) * 14px);
+    transition: calc(0.12s + var(--shown, 0) * 0.35s) ease-out calc(var(--shown, 0) * 0.25s);
+    transition-property: opacity, translate, visibility;
+  }
+  h3 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .type {
+    margin-block: 6px 14px;
+    font-size: 1.1875rem;
+    font-weight: 500;
+  }
+  .about a {
+    display: inline-block;
+    margin-top: 18px;
+    font-weight: 500;
+  }
+  .library :focus-visible {
+    outline-color: currentColor;
+  }
+
+  .phones {
+    --wide: 296px;
+    grid-area: 1 / 2 / 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    direction: ltr;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  /* Sizes come from the real phone: 78.0 mm wide, 163.4 mm tall. */
+  .phone {
+    position: relative;
     flex: none;
-    gap: 10px;
-    min-width: 7.5em;
-    min-height: 48px;
-    padding-inline: 20px;
+    width: calc(var(--wide) * 0.84);
+    aspect-ratio: 478.870 / 986.400;
+    margin-inline: -7px;
+    filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.26));
+  }
+  .middle {
+    z-index: 1;
+    width: var(--wide);
+  }
+  .glass {
+    position: absolute;
+    inset: 1.541% 4.058%;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 12.500% / 5.753%;
+    background: #000;
+  }
+  .glass img {
+    width: 100%;
+    height: 100%;
+    /* The first page sets off first. */
+    transition-property: transform, visibility, z-index;
+    transition-delay:
+      calc(var(--turn) * 0.07s + (1 - var(--shown, 0)) * (var(--slide) + 0.2s)),
+      calc((1 - var(--shown, 0)) * (var(--slide) + 0.35s)),
+      0s;
+    transition-duration: calc(var(--shown, 0) * var(--slide)), 0s, 0s;
+    transform: translateX(calc((1 - var(--shown, 0)) * var(--from)));
+    --from: 102%;
+  }
+  :global([dir="rtl"]) .glass img {
+    --from: -102%;
+  }
+  .frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .choose {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .control {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    cursor: pointer;
+  }
+  .control:hover {
+    background: color-mix(in srgb, currentColor 24%, transparent);
   }
   .control[hidden] {
     display: none;
@@ -192,151 +304,130 @@ const screens = { rodi: Rodi, business: RodiBusiness, roxcab: RoxCab, driver: Ro
   .paused .arrow {
     display: block;
   }
-
-  .shelf {
-    overflow-x: auto;
-    padding-block: 4px 12px;
-  }
-  .shelf.moving {
-    overflow: hidden;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-  }
-  .shelf.moving:active {
-    cursor: grabbing;
-  }
-  .track {
+  fieldset {
     display: flex;
-    width: max-content;
+    gap: 6px;
+    min-width: 0;
   }
-  ul,
-  .track :global(ul) {
-    display: flex;
-    gap: 24px;
-    padding-inline-end: 24px;
-  }
-  /* Until it moves, the first panel lines up with the page. */
-  .shelf:not(.moving) ul {
-    padding-inline: max(var(--gutter), (100vw - var(--wrap)) / 2);
-  }
-  li {
-    --phone: 200px;
+  label {
+    position: relative;
     display: grid;
-    grid-template: 100% / 270px auto;
-    gap: 52px;
-    height: 520px;
-    padding-inline: 48px;
-    border-radius: 28px;
-    overflow: hidden;
-    background: var(--tone);
-    color: var(--on);
+    flex: none;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    cursor: pointer;
   }
-  .about {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-block: 48px;
+  label img {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 4px 12px rgb(0 0 0 / 0.14);
   }
-  img {
-    border-radius: 24%;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28), 0 10px 24px rgb(0 0 0 / 0.16);
+  label svg {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+    opacity: var(--shown, 0);
+    transition: opacity 0.3s;
   }
-  h3 {
-    margin-top: auto;
-    color: inherit;
-    font-size: 2.25rem;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+  label rect:first-child {
+    opacity: 0.28;
   }
-  .type {
-    margin-block: 8px 16px;
-    font-size: 1.125rem;
-    font-weight: 500;
+  label:hover svg {
+    opacity: 1;
   }
-  .about a {
-    margin-top: 20px;
-    font-weight: 500;
+  label:not(:has(:checked)) .time {
+    visibility: hidden;
   }
-  .about :focus-visible {
-    outline-color: currentColor;
+  label:has(:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
-  .pages {
-    display: flex;
-    gap: 20px;
+  .moving label:has(:checked) .time {
+    animation: library-clock 6s linear both;
   }
-  /* The pages stand at different heights and run off the bottom of the panel. */
-  .pages > :global(:nth-child(1)) {
-    margin-top: 128px;
+  .resting .time {
+    animation-play-state: paused !important;
   }
-  .pages > :global(:nth-child(2)) {
-    margin-top: 112px;
-  }
-  .pages > :global(:nth-child(3)) {
-    margin-top: 164px;
-  }
-  .note {
-    margin-top: 16px;
-    color: var(--muted);
-    font-size: 0.9375rem;
+  @keyframes library-clock {
+    from {
+      stroke-dashoffset: 1;
+    }
   }
 
-  @media (max-width: 860px) {
-    .top {
-      margin-bottom: 28px;
+  /* Browsers that cannot follow the choice show the first app. */
+  @supports not selector(:has(*)) {
+    .library {
+      --tone: #fe971a;
+      --on: #04070c;
     }
-    .control {
-      min-width: 48px;
-      padding: 0;
+    [data-app="rodi"] {
+      --shown: 1;
+      visibility: visible;
     }
-    .control span {
-      position: absolute;
-      clip-path: inset(50%);
+    .choose {
+      display: none;
     }
-    ul,
-    .track :global(ul) {
-      gap: 14px;
-      padding-inline-end: 14px;
+  }
+
+  @media (max-width: 1240px) {
+    .layout {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      column-gap: 24px;
     }
-    li {
-      --phone: 148px;
-      grid-template: auto minmax(0, 1fr) / auto;
-      gap: 0;
-      height: 590px;
-      padding-inline: 24px;
-      border-radius: 24px;
+    .phones {
+      --wide: clamp(196px, 23.5vw, 290px);
+    }
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template: none / minmax(0, 1fr);
+    }
+    .colours > *,
+    .colours > *:dir(rtl) {
+      --at: 50% 62%;
     }
     .about {
-      width: min(300px, 100vw - 80px);
-      min-height: 296px;
-      padding-block: 24px 0;
-    }
-    .about img {
-      width: 60px;
-      height: 60px;
+      padding-block: 28px 32px;
     }
     h3 {
-      margin-top: 20px;
-      font-size: 1.75rem;
+      font-size: 2rem;
     }
     .type {
       margin-block: 4px 10px;
-      font-size: 1.0625rem;
+      font-size: 1.125rem;
     }
     .about a {
       margin-top: 12px;
     }
-    .pages {
-      gap: 14px;
+    .phones {
+      --wide: min(62vw, 270px);
+      grid-area: auto;
     }
-    .pages > :global(:nth-child(1)) {
-      margin-top: 28px;
+    .choose {
+      justify-content: center;
+      margin-top: 32px;
     }
-    .pages > :global(:nth-child(2)) {
-      margin-top: 8px;
+  }
+  @media (max-width: 420px) {
+    .choose {
+      gap: 8px;
     }
-    .pages > :global(:nth-child(3)) {
-      margin-top: 44px;
+    fieldset {
+      gap: 0;
+    }
+    label {
+      width: 56px;
+      height: 56px;
+    }
+    label img {
+      width: 42px;
+      height: 42px;
     }
   }
 </style>

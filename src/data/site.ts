@@ -30,11 +30,14 @@ export const popular: PackageId = "website-apps";
 
 export const formatPrice = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/** The work library. "tone" is the app's own colour, "on" is the text colour that reads well on it. */
+/**
+ * The work library. "tone" is the app's own theme colour, "on" the text colour that reads well on it.
+ * "pages" are pictures in public/work, one per language: rodi-home-en.webp. The first goes in the middle phone.
+ */
 export const apps = [
-  { id: "rodi", icon: "/clients/rodi.svg", tone: "#fe971a", on: "#04070c", store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
-  { id: "roxcab", icon: "/clients/roxcab.svg", tone: "#c52c56", on: "#ffffff" },
-  { id: "bzaar", icon: "/clients/bzaar.svg", tone: "#005c4f", on: "#ffffff" },
-  { id: "business", icon: "/clients/rodi-business.svg", tone: "#e2eefc", on: "#04070c", store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
-  { id: "driver", icon: "/clients/roxcab-driver.svg", tone: "#2cc55c", on: "#04070c" },
+  { id: "rodi", icon: "/clients/rodi.svg", tone: "#fe971a", on: "#04070c", pages: ["rodi-home", "rodi-profile", "rodi-explore"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
+  { id: "roxcab", icon: "/clients/roxcab.svg", tone: "#2cc65d", on: "#04070c", pages: ["roxcab-review", "roxcab-ride", "roxcab-history"] },
+  { id: "business", icon: "/clients/rodi-business.svg", tone: "#0a0a0a", on: "#ffffff", pages: ["rodi-business-work", "rodi-business-home", "rodi-business-services"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
+  { id: "driver", icon: "/clients/roxdriver.svg", tone: "#c62c57", on: "#ffffff", pages: ["roxdriver-offer", "roxdriver-earnings", "roxdriver-wallet"] },
+  { id: "bzaar", icon: "/clients/bzaar.svg", tone: "#005c4e", on: "#ffffff", pages: ["bzaar-home", "bzaar-product", "bzaar-categories"] },
 ] as const;

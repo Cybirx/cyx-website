@@ -47,47 +47,50 @@ const { t, link } = useLang(Astro.currentLocale);
   </div>
 </section>
 
-<script>
-  const stage = document.querySelector<HTMLElement>(".stage")!;
-  const view = stage.querySelector<HTMLElement>(".view")!;
-  const floor = stage.querySelector<HTMLElement>(".ground")!;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+<!-- Inline, so that the floor has its full height before the page is first painted. -->
+<script is:inline>
+  (() => {
+    const stage = document.querySelector(".stage");
+    const view = stage.querySelector(".view");
+    const floor = stage.querySelector(".ground");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const clamp = (n: number) => Math.min(1, Math.max(0, n));
-  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const clamp = (n) => Math.min(1, Math.max(0, n));
+    const mix = (a, b, t) => a + (b - a) * t;
 
-  let queued = false;
-  function draw() {
-    queued = false;
-    const vh = view.offsetHeight;
-    const start = stage.offsetTop;
-    // 0 at the top of the page, 1 shortly after the floor is pinned.
-    const t = clamp(window.scrollY / (start + vh * 0.55));
-    const ease = t * t * (3 - 2 * t);
-    const height = floor.offsetHeight;
-    // Far enough down that the standing phone clears the buttons above it.
-    const low = height * 0.36 + (window.innerWidth > 760 ? 72 : 30);
-    const high = Math.max(vh / 2 + 34, height / 2 + 84);
-    view.style.setProperty("--tilt", `${mix(56, 0, ease).toFixed(3)}deg`);
-    view.style.setProperty("--up", mix(1, 0.1, ease).toFixed(4));
-    view.style.setProperty("--stand", mix(1, 0, ease).toFixed(4));
-    view.style.setProperty("--y", `${(mix(low, high, ease) - height / 2).toFixed(2)}px`);
-  }
-  function queue() {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(draw);
+    let queued = false;
+    function draw() {
+      queued = false;
+      const vh = view.offsetHeight;
+      const start = stage.offsetTop;
+      // 0 at the top of the page, 1 shortly after the floor is pinned.
+      const t = clamp(window.scrollY / (start + vh * 0.55));
+      const ease = t * t * (3 - 2 * t);
+      const height = floor.offsetHeight;
+      // Far enough down that the standing phone clears the buttons above it.
+      const low = height * 0.36 + (window.innerWidth > 760 ? 72 : 30);
+      const high = Math.max(vh / 2 + 34, height / 2 + 84);
+      view.style.setProperty("--tilt", `${mix(56, 0, ease).toFixed(3)}deg`);
+      view.style.setProperty("--up", mix(1, 0.1, ease).toFixed(4));
+      view.style.setProperty("--stand", mix(1, 0, ease).toFixed(4));
+      view.style.setProperty("--y", `${(mix(low, high, ease) - height / 2).toFixed(2)}px`);
     }
-  }
-  function setup() {
-    stage.classList.toggle("moving", !still.matches);
-    if (still.matches) view.removeAttribute("style");
-    else draw();
-  }
-  addEventListener("scroll", () => !still.matches && queue(), { passive: true });
-  addEventListener("resize", () => !still.matches && queue());
-  still.addEventListener("change", setup);
-  setup();
+    function queue() {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(draw);
+      }
+    }
+    function setup() {
+      stage.classList.toggle("moving", !still.matches);
+      if (still.matches) view.removeAttribute("style");
+      else draw();
+    }
+    addEventListener("scroll", () => !still.matches && queue(), { passive: true });
+    addEventListener("resize", () => !still.matches && queue());
+    still.addEventListener("change", setup);
+    setup();
+  })();
 </script>
 
 <style>
