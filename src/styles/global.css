@@ -1,0 +1,206 @@
+:root {
+  --floor: #f9fbfb;
+  --floor-edge: #f2f3f6;
+  --paper: #fff;
+  --ink: #04070c;
+  --text: #474b57;
+  --tail: #8b8b92; /* large italic tails only */
+  --line: #dfe1e8;
+  --violet: #7030ef;
+  --violet-soft: #f1eafe;
+
+  --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+
+  --wrap: 1240px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --section: clamp(88px, 11vw, 160px);
+
+  /* Shadows follow height above the floor, as in the film: offset 4 + .36z, blur 7 + .5z. */
+  --lift-1: 0 11px 17px rgb(26 33 51 / 0.08), 0 1px 2px rgb(26 33 51 / 0.08);
+  --lift-2: 0 33px 47px rgb(26 33 51 / 0.13), 0 2px 5px rgb(26 33 51 / 0.07);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(120vmax 90vmax at 50% 40vh, var(--floor) 40%, var(--floor-edge)) fixed;
+  background-color: var(--floor);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The 3D floor may reach past the screen edge. `clip`, not `hidden`, keeps sticky working. */
+main {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: calc(var(--section) / 2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 20;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Buttons: black with a violet edge, like the X in the logo. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--violet);
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover {
+  background: #1b1233;
+}
+.btn.plain {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn.plain:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tail {
+  font: italic 400 1.108em/0.95 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--tail);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: var(--paper);
+  box-shadow: var(--lift-1);
+}
+.tile > svg {
+  width: 62%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}

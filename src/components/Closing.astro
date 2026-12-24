@@ -1,0 +1,66 @@
+---
+import Mark from "./Mark.astro";
+import { contact } from "../data/site";
+---
+<section class="wrap" aria-labelledby="closing-title">
+  <div class="card" data-layer="footer-title">
+    <h2 id="closing-title">Ready to build it?</h2>
+    <p>Tell us what you need and we'll set up a meeting.</p>
+    <div class="actions">
+      <a class="btn plain" href="/request-order/">Start a project</a>
+      <a class="btn" href={contact.whatsapp}>Chat on WhatsApp</a>
+    </div>
+    <Mark tone="light" class="mark" />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: calc(var(--section) / 2);
+  }
+  .card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
+    border-radius: 24px;
+    background: var(--ink);
+    color: #c3c6cf;
+    box-shadow: var(--lift-2);
+  }
+  h2 {
+    color: #fff;
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+  }
+  p {
+    margin-top: 16px;
+    font-size: 1.1875rem;
+  }
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .card :global(.mark) {
+    position: absolute;
+    right: -4%;
+    top: 50%;
+    width: 44%;
+    max-width: none;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 1020px) {
+    .card {
+      padding-bottom: 46%;
+    }
+    .card :global(.mark) {
+      top: auto;
+      right: 50%;
+      bottom: -13%;
+      width: 62%;
+      transform: translateX(50%);
+    }
+  }
+</style>

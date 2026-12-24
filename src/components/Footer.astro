@@ -1,0 +1,78 @@
+---
+import Logo from "./Logo.astro";
+import { contact, nav, socials } from "../data/site";
+---
+<footer>
+  <div class="wrap grid">
+    <div class="about">
+      <a class="logo" href="/"><Logo /></a>
+      <p>Software development company, based in Saudi Arabia and the Syrian Arab Republic.</p>
+    </div>
+    <nav aria-label="Footer">
+      <h2>Site</h2>
+      {nav.map((item) => <a href={item.href}>{item.name}</a>)}
+    </nav>
+    <nav aria-label="Social">
+      <h2>Follow</h2>
+      {socials.map((item) => <a href={item.href}>{item.name}</a>)}
+    </nav>
+    <div class="contact">
+      <h2>Contact</h2>
+      <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      <a href={contact.phoneHref}>{contact.phone}</a>
+      <a href={contact.whatsapp}>WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: calc(var(--section) / 2);
+    padding-block: 64px 72px;
+    border-top: 1px solid var(--line);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.4fr;
+    gap: 40px;
+  }
+  .logo {
+    display: block;
+    width: 148px;
+    margin-bottom: 14px;
+  }
+  .about p {
+    max-width: 30ch;
+  }
+  h2 {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+  nav,
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  nav a,
+  .contact a {
+    padding-block: 5px;
+    text-decoration: none;
+  }
+  nav a:hover,
+  .contact a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about,
+    .contact {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

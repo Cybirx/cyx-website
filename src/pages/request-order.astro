@@ -1,0 +1,270 @@
+---
+import Base from "../layouts/Base.astro";
+import { contact, formatPrice, packages, tiers } from "../data/site";
+
+const prices = Object.fromEntries(
+  packages.map((p) => [p.id, Object.fromEntries(tiers.map((t) => [t.id, formatPrice(p.price[t.id])]))]),
+);
+---
+<Base
+  title="Start a project | Cybirx"
+  description="Tell Cybirx about your website, app or dashboard. Choose a package, or send us your idea on WhatsApp or by email."
+>
+  <div class="wrap page">
+    <div class="intro">
+      <h1>Tell us about your project</h1>
+      <p>Fill this out and send it on WhatsApp or by email. We'll reply to set up a meeting.</p>
+      <dl>
+        <div><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
+        <div><dt>Phone</dt><dd><a href={contact.phoneHref}>{contact.phone}</a></dd></div>
+        <div><dt>WhatsApp</dt><dd><a href={contact.whatsapp}>Open a chat</a></dd></div>
+      </dl>
+    </div>
+
+    <form data-prices={JSON.stringify(prices)} data-whatsapp={contact.whatsapp} data-email={contact.email}>
+      <fieldset class="choices">
+        <legend>Package</legend>
+        {packages.map((p) => (
+          <label><input type="radio" name="package" value={p.id} data-name={p.name} /><span>{p.name}</span></label>
+        ))}
+        <label><input type="radio" name="package" value="unsure" data-name="Not sure yet" checked /><span>Not sure yet</span></label>
+      </fieldset>
+
+      <fieldset class="choices size" hidden>
+        <legend>Project size</legend>
+        {tiers.map((t, i) => (
+          <label><input type="radio" name="size" value={t.id} data-name={t.name} checked={i === 0} /><span>{t.name}</span></label>
+        ))}
+        <output></output>
+      </fieldset>
+
+      <div class="pair">
+        <div class="field"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required /></div>
+        <div class="field"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required /></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+966 5…" required /></div>
+      </div>
+      <div class="field">
+        <label for="message">What do you want to build?</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" value="whatsapp">Send on WhatsApp</button>
+        <button class="btn plain" type="submit" value="email">Send by email</button>
+      </div>
+      <p class="status" role="status"></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector("form")!;
+  const size = form.querySelector<HTMLElement>(".size")!;
+  const output = form.querySelector("output")!;
+  const status = form.querySelector<HTMLElement>(".status")!;
+  const prices = JSON.parse(form.dataset.prices!) as Record<string, Record<string, string>>;
+
+  const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!;
+
+  function showPrice() {
+    const price = prices[picked("package").value]?.[picked("size").value];
+    size.hidden = !price;
+    output.textContent = price ?? "";
+  }
+
+  const query = new URLSearchParams(location.search);
+  for (const name of ["package", "size"]) {
+    const wanted = query.get(name);
+    for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) {
+      if (input.value === wanted) input.checked = true;
+    }
+  }
+  showPrice();
+  form.addEventListener("change", showPrice);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const value = (name: string) => String(data.get(name) ?? "").trim();
+    const name = `${value("first")} ${value("last")}`;
+    const chosen = picked("package");
+    const price = prices[chosen.value]?.[picked("size").value];
+    const text = [
+      `New project request from ${name}`,
+      `Package: ${chosen.dataset.name}${price ? `, ${picked("size").dataset.name} (${price})` : ""}`,
+      `Email: ${value("email")}`,
+      `Phone: ${value("phone")}`,
+      "",
+      value("message"),
+    ].join("\n");
+
+    const byEmail = (e.submitter as HTMLButtonElement | null)?.value === "email";
+    const href = byEmail
+      ? `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project request from ${name}`)}&body=${encodeURIComponent(text)}`
+      : `${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = byEmail ? "Open the email again" : "Open WhatsApp again";
+    if (!byEmail) link.target = "_blank";
+    link.rel = "noopener";
+    status.replaceChildren(
+      byEmail
+        ? "Your email app has the request ready. Press send there to finish. "
+        : "WhatsApp has your request ready. Press send there to finish. ",
+      link,
+    );
+    link.click();
+  });
+</script>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 64px;
+    align-items: start;
+    padding-block: clamp(36px, 6vw, 80px);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .intro > p {
+    max-width: 40ch;
+    margin-top: 20px;
+    font-size: 1.125rem;
+  }
+  dl {
+    display: grid;
+    gap: 14px;
+    margin-top: 44px;
+  }
+  dt {
+    font-size: 1rem;
+  }
+  dd a {
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  form {
+    display: grid;
+    gap: 26px;
+    padding: clamp(24px, 3.4vw, 44px);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--lift-2);
+  }
+  legend,
+  .field label {
+    padding: 0;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .field label {
+    display: block;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .choices[hidden] {
+    display: none;
+  }
+  .choices label {
+    position: relative;
+  }
+  .choices input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choices span {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px #b9bdc8;
+    color: var(--ink);
+  }
+  .choices input:checked + span {
+    background: var(--violet-soft);
+    box-shadow: inset 0 0 0 2px var(--violet);
+  }
+  .choices input:focus-visible + span {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+  }
+  output {
+    margin-left: 10px;
+    color: var(--ink);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+  }
+  .field input,
+  .field textarea {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 16px;
+    border: 1px solid #b9bdc8;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field ::placeholder {
+    color: #6b6f7b;
+  }
+  .field :user-invalid {
+    border-color: #c22b3a;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    color: var(--ink);
+  }
+  @media (max-width: 960px) {
+    .page {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    dl {
+      margin-top: 28px;
+    }
+  }
+  @media (max-width: 520px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+    .actions .btn {
+      width: 100%;
+    }
+  }
+</style>

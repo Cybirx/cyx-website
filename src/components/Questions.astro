@@ -1,0 +1,73 @@
+---
+import { questions } from "../data/site";
+---
+<section class="section wrap" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Questions clients ask</h2>
+  <div>
+    {questions.map((item, i) => (
+      <details open={i === 0}>
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
+    align-items: start;
+  }
+  h2 {
+    max-width: 10ch;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 20px;
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    list-style: none;
+  }
+  details:first-child summary {
+    padding-top: 8px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin: 4px 6px 0 0;
+    border: solid var(--violet);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+  }
+  details[open] summary::after {
+    margin-top: 10px;
+    transform: rotate(225deg);
+  }
+  p {
+    max-width: 64ch;
+    padding-bottom: 24px;
+  }
+  @media (max-width: 860px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+</style>

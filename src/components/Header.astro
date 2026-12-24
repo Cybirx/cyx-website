@@ -1,0 +1,129 @@
+---
+import Logo from "./Logo.astro";
+import { nav } from "../data/site";
+---
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><Logo /></a>
+    <nav class="links" aria-label="Main">
+      {nav.map((item) => <a href={item.href}>{item.name}</a>)}
+    </nav>
+    <a class="btn start" href="/request-order/">Start a project</a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav aria-label="Main">
+        {nav.map((item) => <a href={item.href}>{item.name}</a>)}
+        <a href="/request-order/">Start a project</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+  menu.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary")!.focus();
+    }
+  });
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--floor);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    height: 76px;
+  }
+  .logo {
+    display: block;
+    width: 148px;
+    margin-right: auto;
+  }
+  .links {
+    display: flex;
+    gap: 30px;
+  }
+  .links a {
+    padding-block: 10px;
+    color: var(--ink);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+  }
+  .start {
+    min-height: 44px;
+    padding-inline: 20px;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+  .menu {
+    display: none;
+    position: relative;
+  }
+  .menu summary {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu nav {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    display: grid;
+    width: min(280px, calc(100vw - 32px));
+    padding: 10px;
+    border-radius: 20px;
+    background: var(--paper);
+    box-shadow: var(--lift-2);
+  }
+  .menu nav a {
+    padding: 13px 14px;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 1.125rem;
+    text-decoration: none;
+  }
+  .menu nav a:last-child {
+    margin-top: 6px;
+    background: var(--ink);
+    color: #fff;
+  }
+  @media (max-width: 860px) {
+    .bar {
+      height: 68px;
+    }
+    .links,
+    .start {
+      display: none;
+    }
+    .menu {
+      display: block;
+    }
+  }
+</style>
