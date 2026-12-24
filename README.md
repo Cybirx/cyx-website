@@ -55,7 +55,7 @@ Two links are useful to send to a client:
 ## How things work
 
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
-- **Buttons:** black on the white theme and violet on the dark theme. The colours are the `--btn` values in `global.css`.
+- **Buttons:** violet, brighter on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
 - **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
@@ -65,3 +65,4 @@ Two links are useful to send to a client:
 ## Still to fill in
 
 - The name of the client with the green wave logo (`src/components/Clients.astro`).
+- The RoxCab logo. Add it to `public/clients/` and to `logos` in `src/data/site.ts`.

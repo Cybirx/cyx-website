@@ -32,6 +32,5 @@ export const formatPrice = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export const logos = {
   Rodi: "/clients/rodi.svg",
-  Bzaar: "/clients/bzaar.svg",
-  Taweeth: "/clients/taweeth.svg",
+  "Rodi Business": "/clients/rodi-business.svg",
 };

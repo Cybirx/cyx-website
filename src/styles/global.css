@@ -28,8 +28,8 @@
   --band: #04070c;
   --error: #c22b3a;
 
-  --btn: #04070c;
-  --btn-hover: #1b1233;
+  --btn: #7030ef;
+  --btn-hover: #5a1fd0;
   --btn-text: #fff;
   --mark: #000;
 
@@ -83,8 +83,8 @@
   --band: #171b26;
   --error: #ff8a94;
 
-  --btn: #7030ef;
-  --btn-hover: #8549f7;
+  --btn: #8549f7;
+  --btn-hover: #7030ef;
   --btn-text: #fff;
   --mark: #fff;
 
@@ -238,7 +238,7 @@ textarea {
   top: 12px;
 }
 
-/* Buttons: black with a violet edge on white, violet on dark. */
+/* Buttons: the violet of the X, brighter and with a lit edge on the dark theme. */
 .btn {
   display: inline-flex;
   align-items: center;
