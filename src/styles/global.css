@@ -1,24 +1,112 @@
+/* Digits are always monospaced: this family holds only 0-9 and comes first in every stack. */
+@font-face {
+  font-family: "Digits";
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
 :root {
+  color-scheme: light;
   --floor: #f9fbfb;
   --floor-edge: #f2f3f6;
   --paper: #fff;
+  --paper-edge: transparent;
+  --track: #e9ebf0;
+  --picture: #e6e8f0;
+  --picture-violet: #dcd0f8;
   --ink: #04070c;
   --text: #474b57;
+  --muted: #6b6f7b;
   --tail: #8b8b92; /* large italic tails only */
   --line: #dfe1e8;
+  --field: #b9bdc8;
   --violet: #7030ef;
+  --violet-text: #5a1fd0;
   --violet-soft: #f1eafe;
+  --band: #04070c;
+  --error: #c22b3a;
 
-  --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --btn: #04070c;
+  --btn-hover: #1b1233;
+  --btn-text: #fff;
+
+  /* Sample screens */
+  --m-paper: #fff;
+  --m-soft: #f2f3f6;
+  --m-ink: #04070c;
+  --m-on-ink: #fff;
+  --m-text: #474b57;
+  --m-mute: #6b6f7b;
+  --m-line: #e3e5eb;
+  --m-bar: #d5d8e0;
+  --m-hi: #f1eafe;
+  --m-hi-line: #cbb8f5;
+
+  --sans: "Digits", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 48px);
   --section: clamp(88px, 11vw, 160px);
 
   /* Shadows follow height above the floor, as in the film: offset 4 + .36z, blur 7 + .5z. */
-  --lift-1: 0 11px 17px rgb(26 33 51 / 0.08), 0 1px 2px rgb(26 33 51 / 0.08);
-  --lift-2: 0 33px 47px rgb(26 33 51 / 0.13), 0 2px 5px rgb(26 33 51 / 0.07);
+  --shadow: 26 33 51;
+  --lift-1: 0 0 0 1px var(--paper-edge), 0 11px 17px rgb(var(--shadow) / 0.08), 0 1px 2px rgb(var(--shadow) / 0.08);
+  --lift-2: 0 0 0 1px var(--paper-edge), 0 33px 47px rgb(var(--shadow) / 0.13), 0 2px 5px rgb(var(--shadow) / 0.07);
+  --floor-shadow: #1a2133;
+  --floor-shadow-opacity: 0.2;
+}
+
+/* The same studio with the lights down. Sheets are lighter than the floor instead of casting shadows. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --floor: #0c0f16;
+  --floor-edge: #07090e;
+  --paper: #171b26;
+  --paper-edge: #262c3b;
+  --track: #1b202c;
+  --picture: #212736;
+  --picture-violet: #33215f;
+  --ink: #f5f6f8;
+  --text: #b1b6c3;
+  --muted: #979daf;
+  --tail: #8f94a3;
+  --line: #2a3040;
+  --field: #4b5266;
+  --violet: #9165ff;
+  --violet-text: #c7b0ff;
+  --violet-soft: #2a1f4d;
+  --band: #171b26;
+  --error: #ff8a94;
+
+  --btn: #f5f6f8;
+  --btn-hover: #ddd2ff;
+  --btn-text: #04070c;
+
+  --m-paper: #171b26;
+  --m-soft: #10141d;
+  --m-ink: #f5f6f8;
+  --m-on-ink: #04070c;
+  --m-text: #b1b6c3;
+  --m-mute: #979daf;
+  --m-line: #2a3040;
+  --m-bar: #3a4155;
+  --m-hi: #2a1f4d;
+  --m-hi-line: #5a43a0;
+
+  --shadow: 0 0 0;
+  --lift-1: 0 0 0 1px var(--paper-edge);
+  --lift-2: 0 0 0 1px var(--paper-edge), 0 33px 47px rgb(0 0 0 / 0.35);
+  --floor-shadow: #000;
+  --floor-shadow-opacity: 0.55;
+}
+
+:root:lang(ar) {
+  --sans: "Digits", "Geist Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --serif: "Aref Ruqaa", serif;
 }
 
 *,
@@ -35,8 +123,7 @@ html {
 
 body {
   margin: 0;
-  background: radial-gradient(120vmax 90vmax at 50% 40vh, var(--floor) 40%, var(--floor-edge)) fixed;
-  background-color: var(--floor);
+  background: var(--floor) radial-gradient(120vmax 90vmax at 50% 40vh, var(--floor) 40%, var(--floor-edge)) fixed;
   color: var(--text);
   font: 400 1.0625rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -106,6 +193,7 @@ svg {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -136,12 +224,12 @@ textarea {
 
 .skip {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: -80px;
   z-index: 20;
   padding: 12px 18px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--btn);
+  color: var(--btn-text);
   border-radius: 10px;
 }
 .skip:focus {
@@ -157,9 +245,9 @@ textarea {
   padding: 0 26px;
   border: 0;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--btn);
   box-shadow: inset 0 0 0 1.5px var(--violet);
-  color: #fff;
+  color: var(--btn-text);
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -167,7 +255,7 @@ textarea {
   transition: background 0.15s;
 }
 .btn:hover {
-  background: #1b1233;
+  background: var(--btn-hover);
 }
 .btn.plain {
   background: var(--paper);
@@ -194,6 +282,28 @@ textarea {
 }
 .tile > svg {
   width: 62%;
+}
+
+/* Prices, phone numbers and other figures: the whole string in mono, always left to right. */
+.num {
+  font-family: "Digits", "Geist Variable", system-ui, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Arabic letters join, so they take no tracking and need taller lines. */
+html:lang(ar) :not(.num) {
+  letter-spacing: 0;
+}
+html:lang(ar) h1,
+html:lang(ar) h2,
+html:lang(ar) h3 {
+  line-height: 1.3;
+}
+html:lang(ar) .tail {
+  font-style: normal;
+  font-size: 1em;
+  line-height: 1.35;
 }
 
 @media (prefers-reduced-motion: reduce) {

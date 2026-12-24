@@ -1,43 +1,32 @@
 ---
-// Sample storefront. Drawn as SVG so it stays sharp at every size and angle.
+// Sample company website. Drawn as SVG so it stays sharp at every size.
+import { useLang } from "../i18n";
+const { t, rtl } = useLang(Astro.currentLocale);
+const m = t.mock.site;
+// In Arabic the drawing is mirrored and each piece of text is turned back the right way.
+const at = (x: number, y: number) => `translate(${x} ${y})${rtl ? " scale(-1 1)" : ""}`;
 ---
-<svg viewBox="0 0 500 350" aria-hidden="true">
-  <rect width="500" height="350" fill="#fff" />
-  <g class="t">
-    <text x="24" y="34" font-size="14" font-weight="600" fill="#04070c">Your store</text>
-    <g font-size="11" fill="#474b57">
-      <text x="222" y="33">Cups</text><text x="266" y="33">Coffee</text><text x="318" y="33">Kettles</text><text x="374" y="33">Contact</text>
-    </g>
-    <rect x="428" y="17" width="50" height="25" rx="8" fill="#04070c" />
-    <text x="453" y="33.500" font-size="11" font-weight="500" fill="#fff" text-anchor="middle">Cart 3</text>
-  </g>
-  <rect x="14" y="56" width="472" height="158" rx="14" fill="#e9e6f3" />
-  <g class="t" fill="#04070c">
-    <text x="38" y="112" font-size="27" font-weight="500" letter-spacing="-1">Good coffee,</text>
-    <text x="38" y="141" font-size="27" font-weight="500" letter-spacing="-1">made at home</text>
-    <rect x="38" y="160" width="88" height="30" rx="9" />
-    <text x="82" y="179" font-size="11.500" font-weight="500" fill="#fff" text-anchor="middle">Shop cups</text>
-  </g>
-  <!-- cup and saucer -->
-  <g>
-    <ellipse cx="376" cy="184" rx="78" ry="11" fill="#c9c3dd" />
-    <ellipse cx="376" cy="178" rx="70" ry="9" fill="#fff" />
-    <path d="M318 98h112v26c0 32-22 52-56 52s-56-20-56-52z" fill="#7030ef" />
-    <path d="M428 108c26-6 38 34-6 42" fill="none" stroke="#7030ef" stroke-width="10" />
-    <ellipse cx="374" cy="98" rx="56" ry="11" fill="#5a20cf" />
-    <ellipse cx="374" cy="99" rx="47" ry="7.500" fill="#2b1512" />
-  </g>
-  <g transform="translate(14 226)">
-    <rect width="150" height="110" rx="12" fill="#f2f3f6" />
-    <path d="M52 22h46v14c0 16-9 25-23 25s-23-9-23-25z" fill="#04070c" /><path d="M97 27c13-3 18 15-3 18" fill="none" stroke="#04070c" stroke-width="5" />
-    <rect x="161" width="150" height="110" rx="12" fill="#f2f3f6" />
-    <path d="M216 16h40l4 48h-48z" fill="#a8623a" /><rect x="224" y="32" width="24" height="16" rx="2" fill="#fff" />
-    <rect x="322" width="150" height="110" rx="12" fill="#f2f3f6" />
-    <path d="M378 30h38l9 34h-56z" fill="#8f949f" /><path d="M416 38l20-10" stroke="#8f949f" stroke-width="6" /><path d="M380 30c2-15 32-15 34 0" fill="none" stroke="#04070c" stroke-width="4" />
-    <g class="t" font-size="11.500" fill="#04070c">
-      <text x="14" y="82" font-weight="500">Clay cup</text><text x="14" y="98" fill="#474b57">SAR 32</text>
-      <text x="175" y="82" font-weight="500">House blend</text><text x="175" y="98" fill="#474b57">SAR 64</text>
-      <text x="336" y="82" font-weight="500">Pour kettle</text><text x="336" y="98" fill="#474b57">SAR 215</text>
-    </g>
+<svg viewBox="0 0 500 350" aria-hidden="true" direction={rtl ? "rtl" : "ltr"}>
+  <g transform={rtl ? "translate(500) scale(-1 1)" : undefined}>
+    <rect width="500" height="350" fill="var(--m-paper)" />
+    <text transform={at(24, 34)} font-size="14" font-weight="600" fill="var(--m-ink)">{m.name}</text>
+    {m.menu.map((name, i) => <text transform={at([214, 274, 322][i], 33)} font-size="11" fill="var(--m-text)">{name}</text>)}
+    <rect x="394" y="17" width="84" height="25" rx="8" fill="var(--m-ink)" />
+    <text transform={at(436, 33.5)} font-size="11" font-weight="500" fill="var(--m-on-ink)" text-anchor="middle">{m.book}</text>
+    <rect x="14" y="56" width="472" height="172" rx="14" fill="var(--m-soft)" />
+    {m.title.map((line, i) => <text transform={at(38, 110 + i * 31)} font-size="27" font-weight="500" letter-spacing={rtl ? 0 : -1} fill="var(--m-ink)">{line}</text>)}
+    <rect x="38" y="164" width="96" height="32" rx="9" fill="var(--violet)" />
+    <text transform={at(86, 184)} font-size="11.5" font-weight="500" fill="#fff" text-anchor="middle">{m.book}</text>
+    <!-- air conditioner -->
+    <rect x="262" y="86" width="196" height="66" rx="13" fill="#fff" /><path d="M262 128h196v11a13 13 0 0 1-13 13H275a13 13 0 0 1-13-13z" fill="#cfd4e0" />
+    <path d="M278 140h164" stroke="#04070c" stroke-width="4" stroke-linecap="round" /><circle cx="440" cy="106" r="4" fill="var(--violet)" />
+    <g fill="none" stroke="var(--violet)" stroke-width="5" stroke-linecap="round"><path d="M300 166c-4 12 8 18 2 32" /><path d="M342 166c-4 12 8 18 2 32" /><path d="M384 166c-4 12 8 18 2 32" /><path d="M424 166c-4 12 8 18 2 32" /></g>
+    {m.cards.map((name, i) => (
+      <g transform={`translate(${14 + i * 161} 240)`}>
+        <rect width="150" height="96" rx="12" fill="var(--m-soft)" />
+        <text transform={at(14, 28)} font-size="12" font-weight="500" fill="var(--m-ink)">{name}</text>
+        <path d="M14 48h112M14 62h86" stroke="var(--m-bar)" stroke-width="6" stroke-linecap="round" />
+      </g>
+    ))}
   </g>
 </svg>

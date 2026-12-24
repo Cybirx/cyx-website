@@ -1,0 +1,148 @@
+---
+import { useLang } from "../i18n";
+const { t } = useLang(Astro.currentLocale);
+const d = t.delivery;
+---
+<section class="section wrap" id="delivery" aria-labelledby="delivery-title">
+  <div class="top">
+    <h2 id="delivery-title">{d.title}</h2>
+    <p>{d.text}</p>
+  </div>
+  <div class="sheets">
+    <article class="request" data-layer="card">
+      <h3>{d.request}</h3>
+      <dl>
+        {d.fields.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+        <div class="message"><dt>{d.messageLabel}</dt><dd>{d.message}</dd></div>
+      </dl>
+    </article>
+    <article class="handover" data-layer="card">
+      <h3>{d.handover}</h3>
+      <ul>
+        {d.items.map((item) => (
+          <li>
+            <div><strong>{item.name}</strong><span>{item.text}</span></div>
+            <b>{item.tag}</b>
+          </li>
+        ))}
+      </ul>
+    </article>
+  </div>
+</section>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+    margin-bottom: 44px;
+  }
+  h2 {
+    max-width: 14ch;
+  }
+  .top p {
+    max-width: 42ch;
+  }
+  .sheets {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+  article {
+    padding: 34px 34px 36px;
+    border-radius: 24px;
+  }
+  /* What comes in lies flat on the floor. What goes out is lifted off it. */
+  .request {
+    margin-top: 40px;
+    padding-inline-end: 64px;
+    background: var(--track);
+  }
+  .handover {
+    position: relative;
+    margin-inline-start: -30px;
+    background: var(--paper);
+    box-shadow: var(--lift-2);
+  }
+  dl {
+    display: grid;
+    gap: 18px;
+    margin-top: 22px;
+  }
+  dt {
+    font-size: 1rem;
+  }
+  dd {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .message dd {
+    font-size: 1.1875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+  }
+  ul {
+    margin-top: 12px;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 13px;
+    border-top: 1px solid var(--line);
+  }
+  li:first-child {
+    border-top: 0;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+  li span {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  b {
+    flex: none;
+    padding: 4px 12px 5px;
+    border-radius: 9px;
+    background: var(--violet-soft);
+    color: var(--violet-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    .top {
+      margin-bottom: 32px;
+    }
+    .sheets {
+      grid-template-columns: 1fr;
+    }
+    article {
+      padding: 26px 24px 28px;
+    }
+    .request {
+      margin: 0;
+      padding-bottom: 62px;
+    }
+    .handover {
+      margin: -32px 0 0;
+    }
+  }
+  @media (max-width: 520px) {
+    li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      padding-block: 16px;
+    }
+  }
+</style>

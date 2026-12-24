@@ -1,30 +1,35 @@
 ---
-// Sample customer app, showing the same order as the storefront and dashboard.
+// Sample customer app, showing the same booking as the code and dashboard.
+import { useLang } from "../i18n";
+const { t, rtl } = useLang(Astro.currentLocale);
+const m = t.mock.app;
+const at = (x: number, y: number) => `translate(${x} ${y})${rtl ? " scale(-1 1)" : ""}`;
 ---
-<svg viewBox="0 0 190 400" aria-hidden="true">
+<svg viewBox="0 0 190 400" aria-hidden="true" direction={rtl ? "rtl" : "ltr"}>
   <rect width="190" height="400" rx="30" fill="#04070c" />
-  <rect x="6" y="6" width="178" height="388" rx="25" fill="#fff" />
-  <rect x="68" y="14" width="54" height="15" rx="7.500" fill="#04070c" />
-  <g class="t" fill="#04070c">
-    <text x="22" y="26" font-size="9.500" font-weight="600">9:41</text>
-    <text x="22" y="60" font-size="18" font-weight="600" letter-spacing="-.5">Order 1042</text>
-    <text x="22" y="77" font-size="11" fill="#474b57">Ready in 20 minutes</text>
+  <rect x="6" y="6" width="178" height="388" rx="25" fill="var(--m-paper)" />
+  <rect x="68" y="14" width="54" height="15" rx="7.5" fill="#04070c" />
+  <text x="22" y="26" font-size="9.5" font-weight="600" fill="var(--m-ink)" direction="ltr">9:41</text>
+  <g transform={rtl ? "translate(190) scale(-1 1)" : undefined}>
+    <text transform={at(20, 61)} font-size="17" font-weight="600" letter-spacing={rtl ? 0 : -0.6} fill="var(--m-ink)">{m.title}</text>
+    <text transform={at(20, 79)} font-size="11" fill="var(--m-text)">{m.time}</text>
+    <rect x="16" y="94" width="158" height="112" rx="14" fill="var(--m-hi)" />
+    <path d="M34 120v58" stroke="var(--violet)" stroke-width="2.5" /><path d="M34 150v28" stroke="var(--m-hi-line)" stroke-width="2.5" />
+    <circle cx="34" cy="119" r="7" fill="var(--violet)" /><path transform={at(34, 119)} d="M-3 0l2.200 2.400 4-4.600" stroke="#fff" stroke-width="1.7" fill="none" />
+    <circle cx="34" cy="149" r="7" fill="var(--violet)" /><circle cx="34" cy="149" r="2.5" fill="#fff" />
+    <circle cx="34" cy="179" r="6" fill="var(--m-paper)" stroke="var(--m-hi-line)" stroke-width="2" />
+    {m.steps.map((name, i) => <text transform={at(50, 123 + i * 30)} font-size="11.5" font-weight={i < 2 ? 500 : 400} fill={i < 2 ? "var(--m-ink)" : "var(--m-mute)"}>{name}</text>)}
+    {m.lines.map((name, i) => (
+      <>
+        <text transform={at(20, 234 + i * 24)} font-size="11.5" fill="var(--m-ink)">{name}</text>
+        <text transform={at(170, 234 + i * 24)} font-size="11.5" fill="var(--m-ink)" text-anchor="end">{["180", "45"][i]}</text>
+      </>
+    ))}
+    <path d="M20 272h150" stroke="var(--m-line)" />
+    <text transform={at(20, 292)} font-size="11.5" font-weight="600" fill="var(--m-ink)">{m.total}</text>
+    <text transform={at(170, 292)} font-size="11.5" font-weight="600" fill="var(--m-ink)" text-anchor="end">{m.amount}</text>
+    <rect x="16" y="318" width="158" height="38" rx="12" fill="var(--violet)" />
+    <text transform={at(95, 341.5)} font-size="12" font-weight="500" fill="#fff" text-anchor="middle">{m.pay}</text>
+    <rect x="66" y="379" width="58" height="4" rx="2" fill="var(--m-ink)" />
   </g>
-  <rect x="16" y="92" width="158" height="112" rx="14" fill="#f1eafe" />
-  <path d="M34 118v58" stroke="#7030ef" stroke-width="2.500" /><path d="M34 148v28" stroke="#cbb8f5" stroke-width="2.500" />
-  <circle cx="34" cy="117" r="7" fill="#7030ef" /><path d="M31 117l2.200 2.400 4-4.600" stroke="#fff" stroke-width="1.700" fill="none" />
-  <circle cx="34" cy="147" r="7" fill="#7030ef" /><circle cx="34" cy="147" r="2.500" fill="#fff" />
-  <circle cx="34" cy="177" r="6" fill="#fff" stroke="#cbb8f5" stroke-width="2" />
-  <g class="t" font-size="11.500" fill="#04070c">
-    <text x="50" y="121" font-weight="500">Order placed</text>
-    <text x="50" y="151" font-weight="500">Being prepared</text>
-    <text x="50" y="181" fill="#6b6f7b">On its way</text>
-    <text x="22" y="232">2 clay cups</text><text x="168" y="232" text-anchor="end">64</text>
-    <text x="22" y="256">1 house blend</text><text x="168" y="256" text-anchor="end">64</text>
-    <text x="22" y="290" font-weight="600">Total</text><text x="168" y="290" font-weight="600" text-anchor="end">SAR 128</text>
-  </g>
-  <path d="M22 270h146" stroke="#dfe1e8" />
-  <rect x="16" y="318" width="158" height="38" rx="12" fill="#04070c" />
-  <text class="t" x="95" y="341" font-size="12" font-weight="500" fill="#fff" text-anchor="middle">Track order</text>
-  <rect x="66" y="379" width="58" height="4" rx="2" fill="#04070c" />
 </svg>

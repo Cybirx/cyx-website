@@ -1,14 +1,16 @@
 ---
 import Mark from "./Mark.astro";
 import { contact } from "../data/site";
+import { useLang } from "../i18n";
+const { t, link } = useLang(Astro.currentLocale);
 ---
 <section class="wrap" aria-labelledby="closing-title">
   <div class="card" data-layer="footer-title">
-    <h2 id="closing-title">Ready to build it?</h2>
-    <p>Tell us what you need and we'll set up a meeting.</p>
+    <h2 id="closing-title">{t.closing.title} <span class="tail">{t.closing.tail}</span></h2>
+    <p>{t.closing.text}</p>
     <div class="actions">
-      <a class="btn plain" href="/request-order/">Start a project</a>
-      <a class="btn" href={contact.whatsapp}>Chat on WhatsApp</a>
+      <a class="btn plain" href={link("/request-order/")}>{t.ui.start}</a>
+      <a class="btn" href={contact.whatsapp}>{t.closing.whatsapp}</a>
     </div>
     <Mark tone="light" class="mark" />
   </div>
@@ -23,13 +25,25 @@ import { contact } from "../data/site";
     overflow: hidden;
     padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
     border-radius: 24px;
-    background: var(--ink);
+    background: var(--band);
+    /* Always dark, so the buttons keep their light-theme colours. */
+    --btn: #04070c;
+    --btn-hover: #1b1233;
+    --btn-text: #fff;
+    --paper: #fff;
+    --ink: #04070c;
+    --line: transparent;
     color: #c3c6cf;
     box-shadow: var(--lift-2);
   }
   h2 {
     color: #fff;
     font-size: clamp(2.5rem, 6vw, 4.75rem);
+  }
+  h2 .tail {
+    display: block;
+    padding-bottom: 0.08em;
+    color: #a9a9b3;
   }
   p {
     margin-top: 16px;
@@ -45,7 +59,7 @@ import { contact } from "../data/site";
   }
   .card :global(.mark) {
     position: absolute;
-    right: -4%;
+    inset-inline-end: -4%;
     top: 50%;
     width: 44%;
     max-width: none;
@@ -56,11 +70,10 @@ import { contact } from "../data/site";
       padding-bottom: 46%;
     }
     .card :global(.mark) {
-      top: auto;
-      right: 50%;
-      bottom: -13%;
+      inset: auto 0 -13%;
       width: 62%;
-      transform: translateX(50%);
+      margin-inline: auto;
+      transform: none;
     }
   }
 </style>

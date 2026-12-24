@@ -1,26 +1,32 @@
 ---
 import Logo from "./Logo.astro";
-import { contact, nav, socials } from "../data/site";
+import { contact, socials } from "../data/site";
+import { useLang } from "../i18n";
+const { t, link } = useLang(Astro.currentLocale);
 ---
 <footer>
   <div class="wrap grid">
     <div class="about">
-      <a class="logo" href="/"><Logo /></a>
-      <p>Software development company, based in Saudi Arabia and the Syrian Arab Republic.</p>
+      <a class="logo" href={link("/")}><Logo /></a>
+      <p>{t.footer.about}</p>
     </div>
-    <nav aria-label="Footer">
-      <h2>Site</h2>
-      {nav.map((item) => <a href={item.href}>{item.name}</a>)}
+    <nav aria-label={t.footer.services}>
+      <h2>{t.footer.services}</h2>
+      {t.services.map((item) => <a href={link(`/services/#${item.id}`)}>{item.name}</a>)}
     </nav>
-    <nav aria-label="Social">
-      <h2>Follow</h2>
+    <nav aria-label={t.footer.company}>
+      <h2>{t.footer.company}</h2>
+      {t.nav.slice(1).map((item) => <a href={link(item.href)}>{item.name}</a>)}
+    </nav>
+    <nav aria-label={t.footer.follow}>
+      <h2>{t.footer.follow}</h2>
       {socials.map((item) => <a href={item.href}>{item.name}</a>)}
     </nav>
     <div class="contact">
-      <h2>Contact</h2>
+      <h2>{t.footer.contact}</h2>
       <a href={`mailto:${contact.email}`}>{contact.email}</a>
-      <a href={contact.phoneHref}>{contact.phone}</a>
-      <a href={contact.whatsapp}>WhatsApp</a>
+      <a href={contact.phoneHref}><span class="num">{contact.phone}</span></a>
+      <a href={contact.whatsapp}>{t.footer.whatsapp}</a>
     </div>
   </div>
 </footer>
@@ -33,13 +39,16 @@ import { contact, nav, socials } from "../data/site";
   }
   .grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.4fr;
+    grid-template-columns: 1.7fr 1.5fr 1fr 0.8fr 1.2fr;
     gap: 40px;
   }
   .logo {
     display: block;
     width: 148px;
     margin-bottom: 14px;
+  }
+  .num {
+    font-size: 0.9375em;
   }
   .about p {
     max-width: 30ch;
@@ -66,7 +75,7 @@ import { contact, nav, socials } from "../data/site";
     color: var(--ink);
     text-decoration: underline;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 1020px) {
     .grid {
       grid-template-columns: 1fr 1fr;
     }

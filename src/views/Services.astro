@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import Closing from "../components/Closing.astro";
+import { formatPrice, prices } from "../data/site";
+import { useLang } from "../i18n";
+const { t, link } = useLang(Astro.currentLocale);
+const w = t.servicesIntro;
+const [fromStart, fromEnd] = w.from.split("{price}");
+---
+<Base {...t.meta.services}>
+  <div class="wrap">
+    <header>
+      <h1>{w.pageTitle}</h1>
+      <p>{w.pageText}</p>
+    </header>
+    {t.services.map((s) => (
+      <section id={s.id} aria-labelledby={`${s.id}-title`}>
+        <h2 id={`${s.id}-title`}>{s.name}</h2>
+        <div class="body">
+          <p>{s.detail}</p>
+          <ul>{s.includes.map((item) => <li>{item}</li>)}</ul>
+          <p class="price">
+            {s.cover === "every" ? (
+              <>{w.every} <a href={link("/#packages")}>{w.everyLink}</a></>
+            ) : s.cover === "ask" ? (
+              <>{w.ask} <a href={link("/request-order/")}>{w.askLink}</a></>
+            ) : (
+              <>{fromStart}<span class="num">{formatPrice(prices[s.cover].store)}</span>{fromEnd} <a href={link("/#packages")}>{w.fromLink.replace("{package}", t.packages[s.cover].name)}</a></>
+            )}
+          </p>
+        </div>
+      </section>
+    ))}
+  </div>
+  <Closing />
+</Base>
+
+<style>
+  header {
+    padding-block: clamp(36px, 6vw, 84px) clamp(40px, 6vw, 76px);
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7.1vw, 5.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  header p {
+    max-width: 52ch;
+    margin-top: 20px;
+    font-size: 1.1875rem;
+  }
+  section[id] {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 20px 56px;
+    padding-block: 52px 56px;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    max-width: 11ch;
+    font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  }
+  .body > p:first-child {
+    max-width: 60ch;
+    color: var(--ink);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 32px;
+    margin-top: 26px;
+  }
+  li {
+    position: relative;
+    padding-inline-start: 28px;
+    line-height: 1.45;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 2px;
+    top: 0.36em;
+    width: 13px;
+    height: 7px;
+    border: solid var(--violet);
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+  }
+  .price {
+    margin-top: 28px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  @media (max-width: 860px) {
+    section[id] {
+      grid-template-columns: 1fr;
+      padding-block: 40px 44px;
+    }
+    h2 {
+      max-width: none;
+    }
+  }
+  @media (max-width: 520px) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

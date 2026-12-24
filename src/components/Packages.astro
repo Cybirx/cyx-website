@@ -1,40 +1,46 @@
 ---
-import { everyPackage, formatPrice, packages, tiers } from "../data/site";
+import { formatPrice, packageIds, popular, prices, tierIds } from "../data/site";
+import { useLang } from "../i18n";
+const { t, link } = useLang(Astro.currentLocale);
+const intro = t.packagesIntro;
 ---
 <section class="section wrap" id="packages" aria-labelledby="packages-title">
   <div class="top">
     <div>
-      <h2 id="packages-title">Packages</h2>
-      <p>Clear prices with no hidden fees. You can pay in installments.</p>
+      <h2 id="packages-title">{intro.title}</h2>
+      <p>{intro.text}</p>
     </div>
     <fieldset>
-      <legend class="sr-only">Project size</legend>
-      {tiers.map((t, i) => (
+      <legend class="sr-only">{intro.size}</legend>
+      {tierIds.map((id, i) => (
         <label>
-          <input type="radio" name="tier" id={`tier-${t.id}`} value={t.id} checked={i === 0} />
-          <span><b>{t.name}</b>{t.note}</span>
+          <input type="radio" name="tier" id={`tier-${id}`} value={id} checked={i === 0} />
+          <span><b>{t.tiers[id].name}</b>{t.tiers[id].note}</span>
         </label>
       ))}
     </fieldset>
   </div>
 
   <div class="sheets">
-    {packages.map((p) => (
-      <article class:list={{ popular: p.popular }} data-layer="card">
-        <h3>{p.name}{p.popular && <span class="flag">Popular</span>}</h3>
-        <p class="summary">{p.summary}</p>
-        {tiers.map((t) => (
-          <div class={`price ${t.id}`}>
-            <p class="amount">{formatPrice(p.price[t.id])}</p>
-            <a class:list={["btn", { plain: !p.popular }]} href={`/request-order/?package=${p.id}&size=${t.id}`}>
-              Request this package<span class="sr-only">: {p.name}, {t.name}</span>
-            </a>
-          </div>
-        ))}
-        <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
-        <ul class="shared">{everyPackage.map((f) => <li>{f}</li>)}</ul>
-      </article>
-    ))}
+    {packageIds.map((id) => {
+      const p = t.packages[id];
+      return (
+        <article class:list={{ popular: id === popular }} data-layer="card">
+          <h3>{p.name}{id === popular && <span class="flag">{intro.popular}</span>}</h3>
+          <p class="summary">{p.summary}</p>
+          {tierIds.map((tier) => (
+            <div class={`price ${tier}`}>
+              <p class="amount"><span class="num">{formatPrice(prices[id][tier])}</span></p>
+              <a class:list={["btn", { plain: id !== popular }]} href={link(`/request-order/?package=${id}&size=${tier}`)}>
+                {intro.request}<span class="sr-only">: {p.name}, {t.tiers[tier].name}</span>
+              </a>
+            </div>
+          ))}
+          <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
+          <ul class="shared">{t.everyPackage.map((f) => <li>{f}</li>)}</ul>
+        </article>
+      );
+    })}
   </div>
 </section>
 
@@ -63,7 +69,7 @@ import { everyPackage, formatPrice, packages, tiers } from "../data/site";
     min-width: 0;
     padding: 5px;
     border-radius: 18px;
-    background: #e9ebf0;
+    background: var(--track);
   }
   label {
     position: relative;
@@ -104,14 +110,17 @@ import { everyPackage, formatPrice, packages, tiers } from "../data/site";
   }
   article {
     padding: 34px 32px 36px;
+    border-radius: 24px;
     background: var(--paper);
     box-shadow: var(--lift-1);
   }
   article:first-child {
-    border-radius: 24px 0 0 24px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   article:last-child {
-    border-radius: 0 24px 24px 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
   /* The popular package is the one lifted highest off the floor. */
   .popular {
@@ -132,7 +141,7 @@ import { everyPackage, formatPrice, packages, tiers } from "../data/site";
     padding: 3px 11px 4px;
     border-radius: 8px;
     background: var(--violet-soft);
-    color: #5a1fd0;
+    color: var(--violet-text);
     font-size: 0.9375rem;
     letter-spacing: 0;
   }
@@ -143,11 +152,10 @@ import { everyPackage, formatPrice, packages, tiers } from "../data/site";
   .amount {
     margin: 18px 0 20px;
     color: var(--ink);
-    font-size: clamp(2.75rem, 4.4vw, 3.75rem);
+    font-size: clamp(2.625rem, 4vw, 3.375rem);
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.02em;
   }
   .price .btn {
     width: 100%;
@@ -168,14 +176,14 @@ import { everyPackage, formatPrice, packages, tiers } from "../data/site";
   }
   li {
     position: relative;
-    padding-left: 28px;
+    padding-inline-start: 28px;
     font-size: 1rem;
     line-height: 1.45;
   }
   li::before {
     content: "";
     position: absolute;
-    left: 2px;
+    inset-inline-start: 2px;
     top: 0.32em;
     width: 13px;
     height: 7px;

@@ -1,0 +1,318 @@
+---
+import Base from "../layouts/Base.astro";
+import { contact, formatPrice, packageIds, prices, tierIds } from "../data/site";
+import { useLang } from "../i18n";
+const { t, rtl } = useLang(Astro.currentLocale);
+const o = t.order;
+
+const priceText = Object.fromEntries(
+  packageIds.map((id) => [id, Object.fromEntries(tierIds.map((tier) => [tier, formatPrice(prices[id][tier])]))]),
+);
+const { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp } = o;
+const words = { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp, comma: rtl ? "،" : "," };
+---
+<Base {...t.meta.order}>
+  <div class="wrap page">
+    <div class="intro">
+      <h1>{o.title}</h1>
+      <p>{o.text}</p>
+      <dl>
+        <div><dt>{o.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
+        <div><dt>{o.phone}</dt><dd><a href={contact.phoneHref}><span class="num">{contact.phone}</span></a></dd></div>
+        <div><dt>{o.whatsapp}</dt><dd><a href={contact.whatsapp}>{o.openChat}</a></dd></div>
+      </dl>
+    </div>
+
+    <form
+      data-prices={JSON.stringify(priceText)}
+      data-words={JSON.stringify(words)}
+      data-whatsapp={contact.whatsapp}
+      data-email={contact.email}
+    >
+      <fieldset class="choices">
+        <legend>{o.package}</legend>
+        {packageIds.map((id) => (
+          <label><input type="radio" name="package" value={id} data-name={t.packages[id].name} /><span>{t.packages[id].name}</span></label>
+        ))}
+        <label><input type="radio" name="package" value="unsure" data-name={o.unsure} checked /><span>{o.unsure}</span></label>
+      </fieldset>
+
+      <fieldset class="choices size" hidden>
+        <legend>{o.size}</legend>
+        {tierIds.map((id, i) => (
+          <label><input type="radio" name="size" value={id} data-name={t.tiers[id].name} checked={i === 0} /><span>{t.tiers[id].name}</span></label>
+        ))}
+        <output class="num"></output>
+      </fieldset>
+
+      <div class="field">
+        <label for="message">{o.message}</label>
+        <p class="hint" id="message-hint">{o.messageHint}</p>
+        <textarea id="message" name="message" rows="5" aria-describedby="message-hint" required></textarea>
+      </div>
+      <div class="field">
+        <label for="when">{o.when}</label>
+        <select id="when" name="when">{o.whenOptions.map((name) => <option>{name}</option>)}</select>
+      </div>
+
+      <div class="pair">
+        <div class="field"><label for="first">{o.first}</label><input id="first" name="first" autocomplete="given-name" required /></div>
+        <div class="field"><label for="last">{o.last}</label><input id="last" name="last" autocomplete="family-name" required /></div>
+        <div class="field"><label for="email">{o.email}</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" required /></div>
+        <div class="field"><label for="phone">{o.phone}</label><input id="phone" name="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+966 5…" required /></div>
+      </div>
+      <div class="field">
+        <label for="company">{o.company} <small>({o.optional})</small></label>
+        <input id="company" name="company" autocomplete="organization" />
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" value="whatsapp">{o.sendWhatsapp}</button>
+        <button class="btn plain" type="submit" value="email">{o.sendEmail}</button>
+      </div>
+      <p class="status" role="status"></p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.querySelector("form")!;
+    const size = form.querySelector<HTMLElement>(".size")!;
+    const output = form.querySelector("output")!;
+    const status = form.querySelector<HTMLElement>(".status")!;
+    const words = JSON.parse(form.dataset.words!) as Record<string, string>;
+    const prices = JSON.parse(form.dataset.prices!) as Record<string, Record<string, string>>;
+
+    const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!;
+
+    function showPrice() {
+      const price = prices[picked("package").value]?.[picked("size").value];
+      size.hidden = !price;
+      output.textContent = price ?? "";
+    }
+
+    const query = new URLSearchParams(location.search);
+    for (const name of ["package", "size"]) {
+      const wanted = query.get(name);
+      for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) {
+        if (input.value === wanted) input.checked = true;
+      }
+    }
+    showPrice();
+    form.addEventListener("change", showPrice);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const value = (name: string) => String(data.get(name) ?? "").trim();
+      const name = `${value("first")} ${value("last")}`;
+      const chosen = picked("package");
+      const price = prices[chosen.value]?.[picked("size").value];
+      const line = (label: string, text: string) => (text ? `${words[label].replace(/[?؟]$/, "")}: ${text}` : "");
+      const text = [
+        `${words.subject} ${name}`,
+        "",
+        line("package", `${chosen.dataset.name}${price ? `${words.comma} ${picked("size").dataset.name} (${price})` : ""}`),
+        line("company", value("company")),
+        line("when", value("when")),
+        line("email", value("email")),
+        line("phone", value("phone")),
+        "",
+        `${words.message}\n${value("message")}`,
+      ]
+        .filter((part, i) => part || i === 1 || i === 7)
+        .join("\n");
+
+      const byEmail = (e.submitter as HTMLButtonElement | null)?.value === "email";
+      const href = byEmail
+        ? `mailto:${form.dataset.email}?subject=${encodeURIComponent(`${words.subject} ${name}`)}&body=${encodeURIComponent(text)}`
+        : `${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = byEmail ? words.againEmail : words.againWhatsapp;
+      if (!byEmail) link.target = "_blank";
+      link.rel = "noopener";
+      status.replaceChildren(`${byEmail ? words.doneEmail : words.doneWhatsapp} `, link);
+      link.click();
+    });
+  </script>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 64px;
+    align-items: start;
+    padding-block: clamp(36px, 6vw, 80px);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .intro > p {
+    max-width: 40ch;
+    margin-top: 20px;
+    font-size: 1.125rem;
+  }
+  dl {
+    display: grid;
+    gap: 14px;
+    margin-top: 44px;
+  }
+  dt {
+    font-size: 1rem;
+  }
+  dd .num {
+    font-size: 1.125rem;
+    letter-spacing: 0;
+  }
+  dd a {
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  form {
+    display: grid;
+    gap: 26px;
+    padding: clamp(24px, 3.4vw, 44px);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--lift-2);
+  }
+  legend,
+  .field label {
+    padding: 0;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .field label {
+    display: block;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .choices[hidden] {
+    display: none;
+  }
+  .choices label {
+    position: relative;
+  }
+  .choices input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choices span {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--field);
+    color: var(--ink);
+  }
+  .choices input:checked + span {
+    background: var(--violet-soft);
+    box-shadow: inset 0 0 0 2px var(--violet);
+  }
+  .choices input:focus-visible + span {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+  }
+  output {
+    margin-inline-start: 10px;
+    color: var(--ink);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 16px;
+    border: 1px solid var(--field);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .field select {
+    appearance: none;
+    padding-inline-end: 44px;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='m1.500 1.500 5.500 5.500 5.500-5.500' fill='none' stroke='%238a55f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 18px center;
+    cursor: pointer;
+  }
+  :global([dir="rtl"]) .field select {
+    background-position-x: left 18px;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field small {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .hint {
+    margin: -4px 0 10px;
+  }
+  .field [dir="ltr"] {
+    font-family: var(--mono);
+    font-size: 1rem;
+  }
+  :global([dir="rtl"]) .field [dir="ltr"] {
+    text-align: right;
+  }
+  .field ::placeholder {
+    color: var(--muted);
+  }
+  .field :user-invalid {
+    border-color: var(--error);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    color: var(--ink);
+  }
+  @media (max-width: 960px) {
+    .page {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    dl {
+      margin-top: 28px;
+    }
+  }
+  @media (max-width: 520px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+    .actions .btn {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,10 +1,11 @@
 ---
-import { questions } from "../data/site";
+import { useLang } from "../i18n";
+const { t } = useLang(Astro.currentLocale);
 ---
 <section class="section wrap" id="questions" aria-labelledby="questions-title">
-  <h2 id="questions-title">Questions clients ask</h2>
+  <h2 id="questions-title">{t.questions.title}</h2>
   <div>
-    {questions.map((item, i) => (
+    {t.questions.items.map((item, i) => (
       <details open={i === 0}>
         <summary>{item.q}</summary>
         <p>{item.a}</p>
@@ -50,7 +51,8 @@ import { questions } from "../data/site";
     flex: none;
     width: 11px;
     height: 11px;
-    margin: 4px 6px 0 0;
+    margin-block-start: 4px;
+    margin-inline-end: 6px;
     border: solid var(--violet);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);

@@ -3,5 +3,6 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://cybirx.com",
-  integrations: [sitemap()],
+  i18n: { defaultLocale: "en", locales: ["en", "ar"] },
+  integrations: [sitemap({ i18n: { defaultLocale: "en", locales: { en: "en", ar: "ar" } } })],
 });

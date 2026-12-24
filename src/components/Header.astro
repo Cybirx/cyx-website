@@ -1,28 +1,56 @@
 ---
 import Logo from "./Logo.astro";
-import { nav } from "../data/site";
+import { useLang } from "../i18n";
+
+interface Props { languageHref: string }
+const { languageHref } = Astro.props;
+const { t, link, rtl } = useLang(Astro.currentLocale);
+const other = rtl ? "en" : "ar";
 ---
 <header>
   <div class="wrap bar">
-    <a class="logo" href="/"><Logo /></a>
-    <nav class="links" aria-label="Main">
-      {nav.map((item) => <a href={item.href}>{item.name}</a>)}
+    <a class="logo" href={link("/")}><Logo /></a>
+    <nav class="links" aria-label={t.ui.main}>
+      {t.nav.map((item) => <a href={link(item.href)}>{item.name}</a>)}
     </nav>
-    <a class="btn start" href="/request-order/">Start a project</a>
-    <details class="menu">
-      <summary>Menu</summary>
-      <nav aria-label="Main">
-        {nav.map((item) => <a href={item.href}>{item.name}</a>)}
-        <a href="/request-order/">Start a project</a>
-      </nav>
-    </details>
+    <div class="tools">
+      <a class="tool language" href={languageHref} lang={other} hreflang={other}>{t.ui.otherLanguage}</a>
+      <button class="tool theme" type="button" aria-pressed="false" aria-label={t.ui.darkTheme} title={t.ui.darkTheme}>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" /></svg>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.200" /><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600" /></svg>
+      </button>
+      <a class="btn start" href={link("/request-order/")}>{t.ui.start}</a>
+      <details class="menu">
+        <summary>{t.ui.menu}</summary>
+        <nav aria-label={t.ui.main}>
+          {t.nav.map((item) => <a href={link(item.href)}>{item.name}</a>)}
+          <a href={link("/request-order/")}>{t.ui.start}</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 
 <script>
+  const root = document.documentElement;
+  const theme = document.querySelector<HTMLButtonElement>(".theme")!;
   const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+
+  const showTheme = () => theme.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+  showTheme();
+  theme.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem("theme", root.dataset.theme);
+    } catch {}
+    showTheme();
+  });
+
   menu.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("a")) menu.open = false;
+  });
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target as Node)) menu.open = false;
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && menu.open) {
@@ -42,17 +70,19 @@ import { nav } from "../data/site";
   .bar {
     display: flex;
     align-items: center;
-    gap: 36px;
+    justify-content: space-between;
+    gap: 28px;
     height: 76px;
   }
   .logo {
     display: block;
+    flex: none;
     width: 148px;
-    margin-right: auto;
   }
   .links {
     display: flex;
-    gap: 30px;
+    gap: 28px;
+    margin-inline-start: auto;
   }
   .links a {
     padding-block: 10px;
@@ -65,11 +95,52 @@ import { nav } from "../data/site";
     text-decoration-color: var(--violet);
     text-decoration-thickness: 2px;
   }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tool {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tool:hover {
+    background: var(--track);
+  }
+  .language:lang(ar) {
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+  .theme svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sun,
+  :global([data-theme="dark"]) .moon {
+    display: none;
+  }
+  :global([data-theme="dark"]) .sun {
+    display: block;
+  }
   .start {
     min-height: 44px;
+    margin-inline-start: 8px;
     padding-inline: 20px;
     border-radius: 12px;
     font-size: 1rem;
+    white-space: nowrap;
   }
   .menu {
     display: none;
@@ -79,7 +150,7 @@ import { nav } from "../data/site";
     display: grid;
     place-items: center;
     min-height: 44px;
-    padding-inline: 18px;
+    padding-inline: 16px;
     border-radius: 12px;
     background: var(--paper);
     box-shadow: inset 0 0 0 1px var(--line);
@@ -93,7 +164,7 @@ import { nav } from "../data/site";
   }
   .menu nav {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     top: 54px;
     display: grid;
     width: min(280px, calc(100vw - 32px));
@@ -111,10 +182,10 @@ import { nav } from "../data/site";
   }
   .menu nav a:last-child {
     margin-top: 6px;
-    background: var(--ink);
-    color: #fff;
+    background: var(--btn);
+    color: var(--btn-text);
   }
-  @media (max-width: 860px) {
+  @media (max-width: 1080px) {
     .bar {
       height: 68px;
     }
@@ -124,6 +195,32 @@ import { nav } from "../data/site";
     }
     .menu {
       display: block;
+    }
+  }
+  @media (max-width: 400px) {
+    .logo {
+      width: 122px;
+    }
+    .bar {
+      gap: 8px;
+    }
+    .tools {
+      gap: 0;
+    }
+    .menu {
+      margin-inline-start: 4px;
+    }
+  }
+  @media (max-width: 350px) {
+    .logo {
+      width: 100px;
+    }
+    .tool {
+      min-width: 40px;
+      padding-inline: 5px;
+    }
+    .menu summary {
+      padding-inline: 11px;
     }
   }
 </style>

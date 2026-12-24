@@ -1,17 +1,19 @@
 ---
-import { quotes } from "../data/site";
+import { logos } from "../data/site";
+import { useLang } from "../i18n";
+const { t } = useLang(Astro.currentLocale);
 ---
 <section class="section wrap" id="clients" aria-labelledby="clients-title">
   <div class="top">
-    <h2 id="clients-title">What our clients say</h2>
+    <h2 id="clients-title">{t.clients.title}</h2>
     <ul>
-      {quotes.map((q) => <li><img src={q.logo} alt={q.company} width="96" height="96" data-layer="photo" /></li>)}
-      <!-- TODO: replace this alt text with the client's name. -->
-      <li><img src="/clients/wave.svg" alt="Client logo" width="96" height="96" data-layer="photo" /></li>
+      {Object.entries(logos).map(([name, src]) => <li><img src={src} alt={name} width="96" height="96" data-layer="photo" /></li>)}
+      <!-- TODO: move this logo into src/data/site.ts once the client's name is known. -->
+      <li><img src="/clients/wave.svg" alt={t.clients.logo} width="96" height="96" data-layer="photo" /></li>
     </ul>
   </div>
   <div class="quotes">
-    {quotes.map((q) => (
+    {t.clients.quotes.map((q) => (
       <figure data-layer="testimonial">
         <blockquote>{q.text}</blockquote>
         <figcaption><strong>{q.name}</strong><span>{q.role}</span></figcaption>
