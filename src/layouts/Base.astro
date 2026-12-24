@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import LanguageChange from "../components/LanguageChange.astro";
 import { contact, socials } from "../data/site";
 import { useLang } from "../i18n";
 
@@ -19,6 +20,7 @@ const { title, description, noindex } = Astro.props;
 const { lang, rtl, t } = useLang(Astro.currentLocale);
 
 const path = Astro.url.pathname.replace(/^\/ar(?=\/)/, "");
+const languageHref = noindex ? "/ar/" : rtl ? path : `/ar${path}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL("/og.png", Astro.site);
 const company = {
@@ -45,6 +47,13 @@ const company = {
         document.documentElement.dataset.theme =
           localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       } catch {}
+      // Arriving from the other language: start covered. LanguageChange.astro uncovers the page.
+      try {
+        if (sessionStorage.getItem("place")) {
+          document.documentElement.dataset.switching = "arrive";
+          setTimeout(() => delete document.documentElement.dataset.switching, 4000);
+        }
+      } catch {}
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -58,6 +67,7 @@ const company = {
         <link rel="alternate" hreflang="x-default" href={new URL(path, Astro.site)} />
       </>
     )}
+    <link rel="prefetch" href={languageHref} />
     {rtl && <link rel="stylesheet" href="/ar/fonts.css" media="print" onload="this.media='all'" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -72,8 +82,9 @@ const company = {
   </head>
   <body>
     <a class="skip" href="#main">{t.ui.skip}</a>
-    <Header languageHref={noindex ? "/ar/" : rtl ? path : `/ar${path}`} />
+    <Header languageHref={languageHref} />
     <main id="main"><slot /></main>
     <Footer />
+    <LanguageChange />
   </body>
 </html>

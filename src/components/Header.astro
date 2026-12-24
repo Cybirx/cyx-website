@@ -7,7 +7,8 @@ const { languageHref } = Astro.props;
 const { t, link, rtl } = useLang(Astro.currentLocale);
 const other = rtl ? "en" : "ar";
 ---
-<header>
+<!-- The same order in both languages: the logo is always on the left. -->
+<header dir="ltr">
   <div class="wrap bar">
     <a class="logo" href={link("/")}><Logo /></a>
     <nav class="links" aria-label={t.ui.main}>
@@ -22,7 +23,7 @@ const other = rtl ? "en" : "ar";
       <a class="btn start" href={link("/request-order/")}>{t.ui.start}</a>
       <details class="menu">
         <summary>{t.ui.menu}</summary>
-        <nav aria-label={t.ui.main}>
+        <nav aria-label={t.ui.main} dir={rtl ? "rtl" : "ltr"}>
           {t.nav.map((item) => <a href={link(item.href)}>{item.name}</a>)}
           <a href={link("/request-order/")}>{t.ui.start}</a>
         </nav>
@@ -39,11 +40,36 @@ const other = rtl ? "en" : "ar";
   const showTheme = () => theme.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
   showTheme();
   theme.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem("theme", root.dataset.theme);
+      localStorage.setItem("theme", next);
     } catch {}
-    showTheme();
+    const change = () => {
+      root.dataset.theme = next;
+      showTheme();
+    };
+    if (!document.startViewTransition) return change();
+
+    // The new theme spreads out from the button. With reduced motion it only fades in.
+    const spread = document.startViewTransition(change);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = theme.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const easing = "cubic-bezier(0.5, 0, 0.2, 1)";
+    spread.ready.then(
+      () => {
+        root.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+          { duration: 650, easing, pseudoElement: "::view-transition-new(root)" },
+        );
+        for (const icon of theme.children) {
+          icon.animate({ rotate: ["-120deg", "0deg"], scale: [0.4, 1] }, { duration: 650, easing });
+        }
+      },
+      () => {}, // Pressed again before it began: the next press takes over.
+    );
   });
 
   menu.addEventListener("click", (e) => {
@@ -83,6 +109,15 @@ const other = rtl ? "en" : "ar";
     display: flex;
     gap: 28px;
     margin-inline-start: auto;
+  }
+  /* The words step aside while the language changes. The logo stays. */
+  .links,
+  .tools {
+    transition: opacity 0.3s;
+  }
+  :global([data-switching="leave"]) :is(.links, .tools),
+  :global([data-switching="arrive"]) :is(.links, .tools) {
+    opacity: 0;
   }
   .links a {
     padding-block: 10px;
@@ -164,7 +199,7 @@ const other = rtl ? "en" : "ar";
   }
   .menu nav {
     position: absolute;
-    inset-inline-end: 0;
+    right: 0;
     top: 54px;
     display: grid;
     width: min(280px, calc(100vw - 32px));

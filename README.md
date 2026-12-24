@@ -55,6 +55,8 @@ Two links are useful to send to a client:
 ## How things work
 
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
+- **Changing theme:** the new theme spreads out from the button in the header.
+- **Changing language:** a violet band names the new language and crosses the page (`src/components/LanguageChange.astro`). The visitor keeps their place on the page, and the header keeps the same order in both languages.
 - **Buttons:** violet, brighter on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
 - **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
