@@ -66,7 +66,10 @@ Two links are useful to send to a client:
 - **Adding an app to the library:** add it to `apps` in `src/data/site.ts` with its colour, add its words to `library` in `src/i18n/en.ts` and `ar.ts`, put its icon in `public/clients/` and three pages in both languages in `public/work/` (660 × 1434 WebP, the whole screen with the status bar).
 - **App pages:** rendered from the apps' own code with sample data, on a 440 × 956 pt screen. The street map in RoxCab and RoxDriver is a drawing, because the live map needs a key.
 - **The phone:** `public/iphone-18-pro-max.svg`, drawn to Apple's published size and screen for the iPhone 18 Pro Max. The size of the Dynamic Island is an estimate.
-- **Opening scene:** the three screens on the floor are drawings in `src/components/Mock*.astro`, with sample data. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.
+- **Opening scene:** five phones on a table with real pages from our apps (`src/components/Hero.astro`), the two sides of one system next to each other. Scrolling lifts the camera until it looks straight down. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.
+- **Look:** two places carry the colour, the opening scene and the work library. Everything else is quiet: one violet for the main action and the current choice, hairlines instead of shadows, spacing in steps of 4 px. It follows the [unslop](https://github.com/heydamir/unslop) method by Damir Sokolovsky.
+- **Wording:** headlines, labels and one-line notes end without a full stop. Say what the client gets, and use only facts we can stand behind.
+- **Packages:** what all three packages share is listed once, in `everyPackage` in `src/i18n/en.ts` and `ar.ts`.
 
 ## Still to fill in
 

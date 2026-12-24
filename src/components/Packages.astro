@@ -21,12 +21,12 @@ const intro = t.packagesIntro;
     </fieldset>
   </div>
 
-  <div class="sheets">
+  <div class="sheet">
     {packageIds.map((id) => {
       const p = t.packages[id];
       return (
         <article class:list={{ popular: id === popular }} data-layer="card">
-          <h3>{p.name}{id === popular && <span class="flag">{intro.popular}</span>}</h3>
+          <h3>{p.name}{id === popular && <span>{intro.popular}</span>}</h3>
           <p class="summary">{p.summary}</p>
           {tierIds.map((tier) => (
             <div class={`price ${tier}`}>
@@ -37,10 +37,13 @@ const intro = t.packagesIntro;
             </div>
           ))}
           <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
-          <ul class="shared">{t.everyPackage.map((f) => <li>{f}</li>)}</ul>
         </article>
       );
     })}
+    <div class="every">
+      <h3>{t.everyPackage.title}</h3>
+      <ul>{t.everyPackage.features.map((f) => <li>{f}</li>)}</ul>
+    </div>
   </div>
 </section>
 
@@ -71,8 +74,8 @@ const intro = t.packagesIntro;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 28px;
-    margin-bottom: 44px;
+    gap: 24px;
+    margin-bottom: 40px;
   }
   .top p {
     margin-top: 12px;
@@ -81,8 +84,8 @@ const intro = t.packagesIntro;
   fieldset {
     display: flex;
     min-width: 0;
-    padding: 5px;
-    border-radius: 18px;
+    padding: 4px;
+    border-radius: 14px;
     background: var(--track);
   }
   label {
@@ -97,8 +100,8 @@ const intro = t.packagesIntro;
   }
   label span {
     display: block;
-    padding: 9px 22px 10px;
-    border-radius: 13px;
+    padding: 8px 20px;
+    border-radius: 10px;
     font-size: 0.9375rem;
     line-height: 1.35;
   }
@@ -110,61 +113,41 @@ const intro = t.packagesIntro;
   }
   label input:checked + span {
     background: var(--paper);
-    box-shadow: inset 0 0 0 1.5px var(--violet), var(--lift-1);
+    box-shadow: inset 0 0 0 2px var(--violet);
   }
   label input:focus-visible + span {
     outline: 2px solid var(--violet);
     outline-offset: 3px;
   }
 
-  .sheets {
+  /* One sheet. The columns line up, and what every package shares is said once. */
+  .sheet {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding-block: 24px;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: var(--edge);
   }
   article {
-    padding: 34px 32px 36px;
-    border-radius: 24px;
-    background: var(--paper);
-    box-shadow: var(--lift-1);
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    padding: 32px;
   }
-  article:first-child {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+  article + article {
+    border-inline-start: 1px solid var(--line);
   }
-  article:last-child {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-  /* The popular package is the one lifted highest off the floor. */
-  .popular {
-    position: relative;
-    z-index: 1;
-    margin-block: -24px;
-    padding-block: 58px 60px;
-    border-radius: 24px;
-    box-shadow: inset 0 0 0 1.5px var(--violet), var(--lift-2);
-  }
-  h3 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .flag {
-    padding: 3px 11px 4px;
-    border-radius: 8px;
-    background: var(--violet-soft);
+  h3 span {
+    margin-inline-start: 12px;
     color: var(--violet-text);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     letter-spacing: 0;
   }
   .summary {
-    margin-top: 6px;
-    min-height: 3.2em;
+    margin-top: 4px;
   }
   .amount {
-    margin: 18px 0 20px;
+    margin-block: 24px;
     color: var(--ink);
     font-size: clamp(2.625rem, 4vw, 3.375rem);
     font-weight: 500;
@@ -183,55 +166,43 @@ const intro = t.packagesIntro;
   :global(#packages:has(#tier-business:checked)) .store {
     display: none;
   }
-  ul {
-    display: grid;
-    gap: 11px;
-    margin-top: 28px;
+  article ul {
+    margin-top: 24px;
   }
   li {
-    position: relative;
-    padding-inline-start: 28px;
-    font-size: 1rem;
-    line-height: 1.45;
+    padding-block: 8px;
+    line-height: 1.5;
   }
-  li::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 2px;
-    top: 0.32em;
-    width: 13px;
-    height: 7px;
-    border: solid var(--violet);
-    border-width: 0 0 2px 2px;
-    transform: rotate(-45deg);
-  }
-  .shared {
-    margin-top: 20px;
-    padding-top: 20px;
+  article li + li {
     border-top: 1px solid var(--line);
   }
-  .shared li {
-    color: var(--ink);
-    font-weight: 500;
+  .every {
+    grid-column: 1 / -1;
+    padding: 24px 32px 32px;
+    border-top: 1px solid var(--line);
+  }
+  .every ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 64px;
+    margin-top: 8px;
   }
 
   @media (max-width: 1020px) {
-    .sheets {
-      grid-template-columns: minmax(0, 560px);
-      justify-content: center;
-      gap: 20px;
-      padding-block: 0;
+    .sheet,
+    .every ul {
+      grid-template-columns: 1fr;
     }
-    article,
-    article:first-child,
-    article:last-child,
-    .popular {
-      margin-block: 0;
-      padding: 30px 26px 32px;
-      border-radius: 24px;
+    article {
+      display: block;
+      padding: 24px;
     }
-    .summary {
-      min-height: 0;
+    article + article {
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+    }
+    .every {
+      padding: 24px;
     }
   }
   @media (max-width: 480px) {
@@ -242,7 +213,7 @@ const intro = t.packagesIntro;
       flex: 1;
     }
     label span {
-      padding-inline: 14px;
+      padding-inline: 12px;
     }
   }
 </style>

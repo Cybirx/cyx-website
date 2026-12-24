@@ -2,88 +2,52 @@
 import { useLang } from "../i18n";
 const { t } = useLang(Astro.currentLocale);
 ---
-<section id="how-we-work" aria-labelledby="process-title">
-  <div class="wrap">
-    <h2 id="process-title">{t.process.title}</h2>
-    <ol>
-      {t.process.steps.map((s, i) => (
-        <li><span aria-hidden="true">{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>
-      ))}
-    </ol>
-  </div>
+<section class="section wrap" id="how-we-work" aria-labelledby="process-title">
+  <h2 id="process-title">{t.process.title}</h2>
+  <ol>
+    {t.process.steps.map((s, i) => (
+      <li><span aria-hidden="true">{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>
+    ))}
+  </ol>
 </section>
 
 <style>
-  section {
-    margin-block: calc(var(--section) / 2);
-    padding-block: clamp(72px, 9vw, 128px);
-    background: var(--band);
-    color: #c3c6cf;
-  }
-  h2,
-  h3 {
-    color: #fff;
-  }
   ol {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    margin-top: 60px;
+    gap: 32px;
+    margin-top: 40px;
   }
   li {
-    position: relative;
-    padding-inline-end: 36px;
-  }
-  /* The line joins one step to the next, and stops at the last. */
-  li:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 52px;
-    inset-inline-end: 0;
-    top: 25px;
-    border-top: 1.5px solid #3b4050;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink);
   }
   span {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 26px;
-    border-radius: 15px;
-    background: #fff;
-    color: #04070c;
-    font-size: 1.25rem;
-    font-weight: 500;
+    color: var(--muted);
+  }
+  h3 {
+    margin-top: 32px;
   }
   p {
     margin-top: 8px;
-    max-width: 32ch;
   }
   @media (max-width: 900px) {
     ol {
       grid-template-columns: 1fr;
-      gap: 36px;
-      margin-top: 40px;
+      gap: 24px;
+      margin-top: 32px;
     }
     li {
-      min-height: 52px;
-      padding: 0;
-      padding-inline-start: 74px;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      padding-top: 12px;
     }
-    li:not(:last-child)::before {
-      inset-inline-start: 25px;
-      inset-inline-end: auto;
-      top: 52px;
-      bottom: -36px;
-      border: 0;
-      border-inline-start: 1.5px solid #3b4050;
-    }
-    span {
-      position: absolute;
-      inset-inline-start: 0;
-      top: 0;
+    h3 {
+      margin-top: 0;
     }
     p {
+      grid-column: 2;
+      margin-top: 4px;
       max-width: 52ch;
     }
   }

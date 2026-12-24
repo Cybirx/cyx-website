@@ -53,7 +53,7 @@ const [fromStart, fromEnd] = w.from.split("{price}");
     display: grid;
     grid-template-columns: 5fr 7fr;
     gap: 20px 56px;
-    padding-block: 52px 56px;
+    padding-block: 48px 56px;
     border-top: 1px solid var(--line);
   }
   h2 {
@@ -65,13 +65,12 @@ const [fromStart, fromEnd] = w.from.split("{price}");
     color: var(--ink);
     font-size: 1.1875rem;
     line-height: 1.5;
-    letter-spacing: -0.012em;
   }
   ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px 32px;
-    margin-top: 26px;
+    margin-top: 24px;
   }
   li {
     position: relative;
@@ -85,7 +84,7 @@ const [fromStart, fromEnd] = w.from.split("{price}");
     top: 0.36em;
     width: 13px;
     height: 7px;
-    border: solid var(--violet);
+    border: solid var(--muted);
     border-width: 0 0 2px 2px;
     transform: rotate(-45deg);
   }
@@ -97,7 +96,7 @@ const [fromStart, fromEnd] = w.from.split("{price}");
   @media (max-width: 860px) {
     section[id] {
       grid-template-columns: 1fr;
-      padding-block: 40px 44px;
+      padding-block: 40px;
     }
     h2 {
       max-width: none;
