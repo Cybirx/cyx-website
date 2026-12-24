@@ -1,13 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
-import { contact, formatPrice, packageIds, prices, tierIds } from "../data/site";
+import { contact, packageIds, tierIds } from "../data/site";
 import { useLang } from "../i18n";
 const { t, rtl } = useLang(Astro.currentLocale);
 const o = t.order;
 
-const priceText = Object.fromEntries(
-  packageIds.map((id) => [id, Object.fromEntries(tierIds.map((tier) => [tier, formatPrice(prices[id][tier])]))]),
-);
 const { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp } = o;
 const words = { subject, package: pack, company, when, email, phone, message, againEmail, againWhatsapp, doneEmail, doneWhatsapp, comma: rtl ? "،" : "," };
 ---
@@ -24,7 +21,6 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
     </div>
 
     <form
-      data-prices={JSON.stringify(priceText)}
       data-words={JSON.stringify(words)}
       data-whatsapp={contact.whatsapp}
       data-email={contact.email}
@@ -42,7 +38,7 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
         {tierIds.map((id, i) => (
           <label><input type="radio" name="size" value={id} data-name={t.tiers[id].name} checked={i === 0} /><span>{t.tiers[id].name}</span></label>
         ))}
-        <output class="num"></output>
+        <output class="num"><span aria-hidden="true"></span><span class="sr-only"></span></output>
       </fieldset>
 
       <div class="field">
@@ -75,19 +71,28 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
   </div>
 
   <script>
+    import { countPrice, setPrice, shownPrice } from "../count";
+    import { formatPrice, prices, type PackageId, type Tier } from "../data/site";
+
     const form = document.querySelector("form")!;
     const size = form.querySelector<HTMLElement>(".size")!;
-    const output = form.querySelector("output")!;
+    // The visible price counts. Screen readers get only the final one.
+    const [visible, spoken] = form.querySelectorAll("output span");
     const status = form.querySelector<HTMLElement>(".status")!;
     const words = JSON.parse(form.dataset.words!) as Record<string, string>;
-    const prices = JSON.parse(form.dataset.prices!) as Record<string, Record<string, string>>;
 
     const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!;
 
+    const currentPrice = () => prices[picked("package").value as PackageId]?.[picked("size").value as Tier];
+
     function showPrice() {
-      const price = prices[picked("package").value]?.[picked("size").value];
+      const price = currentPrice();
+      const wasHidden = size.hidden;
       size.hidden = !price;
-      output.textContent = price ?? "";
+      spoken.textContent = price ? formatPrice(price) : "";
+      if (!price) return;
+      if (wasHidden) setPrice(visible, price);
+      else countPrice(visible, shownPrice(visible), price);
     }
 
     const query = new URLSearchParams(location.search);
@@ -106,12 +111,12 @@ const words = { subject, package: pack, company, when, email, phone, message, ag
       const value = (name: string) => String(data.get(name) ?? "").trim();
       const name = `${value("first")} ${value("last")}`;
       const chosen = picked("package");
-      const price = prices[chosen.value]?.[picked("size").value];
+      const price = currentPrice();
       const line = (label: string, text: string) => (text ? `${words[label].replace(/[?؟]$/, "")}: ${text}` : "");
       const text = [
         `${words.subject} ${name}`,
         "",
-        line("package", `${chosen.dataset.name}${price ? `${words.comma} ${picked("size").dataset.name} (${price})` : ""}`),
+        line("package", `${chosen.dataset.name}${price ? `${words.comma} ${picked("size").dataset.name} (${formatPrice(price)})` : ""}`),
         line("company", value("company")),
         line("when", value("when")),
         line("email", value("email")),

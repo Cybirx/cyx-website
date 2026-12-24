@@ -57,6 +57,7 @@ Two links are useful to send to a client:
 - **Theme:** follows the visitor's device until they press the button in the header, then remembers their choice.
 - **Buttons:** black on the white theme and violet on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
+- **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
 - **Order form:** opens WhatsApp or the visitor's email app with the request written out. Nothing is stored on a server.
 - **Opening scene:** the three screens on the floor are drawings in `src/components/Mock*.astro`, with sample data. The scene lies flat for visitors who prefer reduced motion and for browsers without JavaScript.

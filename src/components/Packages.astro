@@ -30,7 +30,7 @@ const intro = t.packagesIntro;
           <p class="summary">{p.summary}</p>
           {tierIds.map((tier) => (
             <div class={`price ${tier}`}>
-              <p class="amount"><span class="num">{formatPrice(prices[id][tier])}</span></p>
+              <p class="amount"><span class="num" data-price={prices[id][tier]}>{formatPrice(prices[id][tier])}</span></p>
               <a class:list={["btn", { plain: id !== popular }]} href={link(`/request-order/?package=${id}&size=${tier}`)}>
                 {intro.request}<span class="sr-only">: {p.name}, {t.tiers[tier].name}</span>
               </a>
@@ -45,10 +45,24 @@ const intro = t.packagesIntro;
 </section>
 
 <script>
+  import { countPrice, setPrice, shownPrice } from "../count";
+
   // Lets you send a client straight to one price list: /?size=business#packages
   if (new URLSearchParams(location.search).get("size") === "business") {
     document.querySelector<HTMLInputElement>("#tier-business")!.checked = true;
   }
+
+  // CSS shows the price list for the chosen size. This counts from the old price to the new one.
+  document.querySelector("#packages fieldset")!.addEventListener("change", (e) => {
+    const chosen = (e.target as HTMLInputElement).value;
+    for (const sheet of document.querySelectorAll("#packages article")) {
+      const next = sheet.querySelector<HTMLElement>(`.${chosen} .num`)!;
+      const last = sheet.querySelector<HTMLElement>(`.price:not(.${chosen}) .num`)!;
+      const from = shownPrice(last);
+      setPrice(last, Number(last.dataset.price));
+      countPrice(next, from, Number(next.dataset.price));
+    }
+  });
 </script>
 
 <style>
