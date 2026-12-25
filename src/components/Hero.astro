@@ -206,6 +206,54 @@ const { t, link } = useLang(Astro.currentLocale);
     justify-content: space-between;
   }
 
+  /* The page opens once: the words rise, then the screens come down onto the floor and their shadows appear. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.opening) :is(h1, .hero p, .actions) {
+      animation: rise 0.9s calc(var(--after, 0) * 1s) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    :global(.opening) .hero p {
+      --after: 0.1;
+    }
+    :global(.opening) .actions {
+      --after: 0.18;
+    }
+    :global(.opening) .moving .at {
+      animation: appear 0.9s calc(var(--after, 0.5) * 1s) backwards;
+    }
+    :global(.opening) .moving .face {
+      animation: land 1.2s calc(var(--after) * 1s) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    :global(.opening) .moving .code {
+      --after: 0.2;
+    }
+    :global(.opening) .moving .dash {
+      --after: 0.3;
+    }
+    :global(.opening) .moving .app {
+      --after: 0.4;
+    }
+    :global(.opening) .moving :is(.x1, .x2) {
+      --after: 0.55;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      translate: 0 0 calc(140 * var(--u));
+    }
+  }
+
   .moving {
     height: 175svh;
     padding-block: 0;

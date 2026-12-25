@@ -31,13 +31,16 @@ export const popular: PackageId = "website-apps";
 export const formatPrice = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**
- * The work library. "tone" is the app's own theme colour, "on" the text colour that reads well on it.
+ * The work library. "colours" come from the app's own theme and move behind its phones: the main colour, three
+ * more to blend with it (the third is often behind the logo), and a glow that stays behind the phones. Text in
+ * "on" has to read well on the first four.
  * "pages" are pictures in public/work, one per language: rodi-home-en.webp. The first goes in the middle phone.
+ * The logo beside the phones is src/logos/<id>.svg.
  */
 export const apps = [
-  { id: "rodi", icon: "/clients/rodi.svg", tone: "#fe971a", on: "#04070c", pages: ["rodi-home", "rodi-profile", "rodi-explore"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
-  { id: "roxcab", icon: "/clients/roxcab.svg", tone: "#2cc65d", on: "#04070c", pages: ["roxcab-review", "roxcab-ride", "roxcab-history"] },
-  { id: "business", icon: "/clients/rodi-business.svg", tone: "#0a0a0a", on: "#ffffff", pages: ["rodi-business-work", "rodi-business-home", "rodi-business-services"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
-  { id: "driver", icon: "/clients/roxdriver.svg", tone: "#c62c57", on: "#ffffff", pages: ["roxdriver-offer", "roxdriver-earnings", "roxdriver-wallet"] },
-  { id: "bzaar", icon: "/clients/bzaar.svg", tone: "#005c4e", on: "#ffffff", pages: ["bzaar-home", "bzaar-product", "bzaar-categories"] },
+  { id: "rodi", icon: "/clients/rodi.svg", colours: ["#fa8d10", "#ffb636", "#f8602c", "#f27fa9", "#ffe0a3"], on: "#04070c", pages: ["rodi-home", "rodi-profile", "rodi-explore"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
+  { id: "roxcab", icon: "/clients/roxcab.svg", colours: ["#1fb553", "#63d45c", "#0b9671", "#a6e24c", "#dcfbd0"], on: "#04070c", pages: ["roxcab-review", "roxcab-ride", "roxcab-history"] },
+  { id: "business", icon: "/clients/rodi-business.svg", colours: ["#0a0a0a", "#1b2230", "#3a4a63", "#14161b", "#8ea6c9"], on: "#ffffff", pages: ["rodi-business-work", "rodi-business-home", "rodi-business-services"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
+  { id: "driver", icon: "/clients/roxdriver.svg", colours: ["#c62c57", "#7d1240", "#2b4acb", "#5b1c6e", "#ff8aa5"], on: "#ffffff", pages: ["roxdriver-offer", "roxdriver-earnings", "roxdriver-wallet"] },
+  { id: "bzaar", icon: "/clients/bzaar.svg", colours: ["#005c4e", "#003f37", "#0a735a", "#2a6e3a", "#4fbd97"], on: "#ffffff", pages: ["bzaar-home", "bzaar-product", "bzaar-categories"] },
 ] as const;

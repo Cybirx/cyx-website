@@ -7,7 +7,7 @@ const { t } = useLang(Astro.currentLocale);
     <h2 id="process-title">{t.process.title}</h2>
     <ol>
       {t.process.steps.map((s, i) => (
-        <li><span aria-hidden="true">{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>
+        <li style={`--step:${i}`}><span aria-hidden="true">{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>
       ))}
     </ol>
   </div>
@@ -40,7 +40,11 @@ const { t } = useLang(Astro.currentLocale);
     inset-inline-start: 52px;
     inset-inline-end: 0;
     top: 25px;
-    border-top: 1.5px solid #3b4050;
+    border-top: 1.5px solid #5b6275;
+    --none: inset(0 100% 0 0);
+  }
+  li:not(:last-child):dir(rtl)::before {
+    --none: inset(0 0 0 100%);
   }
   span {
     position: relative;
@@ -55,6 +59,42 @@ const { t } = useLang(Astro.currentLocale);
     font-size: 1.25rem;
     font-weight: 500;
   }
+  /* The steps light up one after the other as the visitor scrolls, and the line runs on to the next. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li {
+        --from: calc(var(--step) * 45px);
+        view-timeline: --step;
+      }
+      span,
+      li:not(:last-child)::before {
+        /* Not the short "animation:", which the build would join with the timeline into something browsers skip. */
+        animation-name: step-on;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --step;
+        animation-range: entry calc(70% + var(--from)) entry calc(70% + var(--from) + 30px);
+      }
+      li:not(:last-child)::before {
+        animation-name: line-on;
+        animation-range: entry calc(70% + var(--from) + 20px) entry calc(70% + var(--from) + 65px);
+      }
+    }
+  }
+  @keyframes step-on {
+    from {
+      background: #2a3040;
+      color: #c3c6cf;
+    }
+  }
+  @keyframes line-on {
+    from {
+      clip-path: var(--none);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
   p {
     margin-top: 8px;
     max-width: 32ch;
@@ -66,6 +106,7 @@ const { t } = useLang(Astro.currentLocale);
       margin-top: 40px;
     }
     li {
+      --from: 0px;
       min-height: 52px;
       padding: 0;
       padding-inline-start: 74px;
@@ -76,7 +117,8 @@ const { t } = useLang(Astro.currentLocale);
       top: 52px;
       bottom: -36px;
       border: 0;
-      border-inline-start: 1.5px solid #3b4050;
+      border-inline-start: 1.5px solid #5b6275;
+      --none: inset(0 0 100% 0) !important;
     }
     span {
       position: absolute;

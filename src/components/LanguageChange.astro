@@ -20,7 +20,7 @@
         root.dataset.switching = "";
         document.write('<link rel="expect" href="#end" blocking="render">');
         if (root.lang === "ar") document.write('<link rel="stylesheet" href="/ar/fonts.css">');
-      }
+      } else root.classList.add("opening"); // the page opens with its own animation (Hero.astro)
     } catch {}
 
     // The visitor's place is the section they are looking at: where its top is or, further down, how far
@@ -138,6 +138,7 @@
       e.preventDefault();
       if ("switching" in root.dataset) return;
       stop();
+      root.classList.remove("opening");
       root.dataset.switching = "leaving";
       saved = save();
       try {

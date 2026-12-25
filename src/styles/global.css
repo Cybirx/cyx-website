@@ -258,7 +258,10 @@ textarea {
   letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, scale 0.2s;
+}
+.btn:active {
+  scale: 0.97;
 }
 .btn:hover {
   background: var(--btn-hover);

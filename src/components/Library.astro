@@ -1,58 +1,66 @@
 ---
-// The work library: three phones that stay where they are while the apps change inside them.
-// The background opens out from the phones in the colour of the app on show.
-// Choosing an app is plain HTML and CSS (radio buttons). The script only moves to the next one by itself.
+// The work library: every app has its own three phones. When the next app comes, the phones on show leave
+// the section whole and the next three follow them in, and the colours behind turn into the next app's.
+// Choosing an app is plain HTML and CSS (radio buttons). The script gives the change its direction, moves
+// the colours (src/flow.ts) and goes to the next app by itself.
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { apps } from "../data/site";
 import { useLang } from "../i18n";
 
 const { t, lang } = useLang(Astro.currentLocale);
 const l = t.library;
+const logos = import.meta.glob<{ default: AstroComponentFactory }>("../logos/*.svg", { eager: true });
 
 // One rule per app: everything that belongs to the chosen app gets --shown: 1.
 const chosen = apps
-  .map(({ id, tone, on }) => {
+  .map(({ id, colours, on }) => {
     const when = `.library:has([value="${id}"]:checked)`;
-    return `${when}{--tone:${tone};--on:${on}}${when} [data-app="${id}"]{--shown:1;visibility:visible}`;
+    const names = colours.map((colour, i) => `--c${i + 1}:${colour}`).join(";");
+    return `${when}{${names};--on:${on}}${when} [data-app="${id}"]{--shown:1;--away:none;visibility:visible}`;
   })
   .join("");
+
+// The clock around the chosen icon starts at the top, in the middle.
+const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500a19 19 0 0 1-19-19V20.500a19 19 0 0 1 19-19Z";
 ---
 <section class="library" id="work" aria-labelledby="work-title">
-  <div class="colours" aria-hidden="true">
-    {apps.map((app) => <div data-app={app.id} style={`background:${app.tone}`}></div>)}
-  </div>
+  <div class="colours" aria-hidden="true"><canvas></canvas></div>
   <div class="wrap layout">
     <div class="top">
       <h2 id="work-title">{l.title}</h2>
       <p>{l.text}</p>
     </div>
     <div class="about">
-      {apps.map((app) => (
-        <div data-app={app.id}>
-          <h3>{l[app.id].name}</h3>
-          <p class="type">{l[app.id].type}</p>
-          <p>{l[app.id].text}</p>
-          {"store" in app && <a href={app.store}>{l.store}</a>}
-        </div>
-      ))}
+      {apps.map((app) => {
+        const Logo = logos[`../logos/${app.id}.svg`].default;
+        return (
+          <div data-app={app.id}>
+            <h3><Logo class:list={["logo-of", app.id]} aria-hidden="true" /><span class="sr-only">{l[app.id].name}</span></h3>
+            <p class="type">{l[app.id].type}</p>
+            <p>{l[app.id].text}</p>
+            {"store" in app && <a href={app.store}>{l.store}</a>}
+          </div>
+        );
+      })}
     </div>
     <div class="phones">
-      {[1, 0, 2].map((n) => (
-        <div class:list={["phone", { middle: n === 0 }]} style={`--turn:${n}`}>
-          <div class="glass">
-            {apps.map((app) => (
+      {apps.map((app) => (
+        <div class="three" data-app={app.id}>
+          {[1, 0, 2].map((n) => (
+            <div class:list={["phone", { middle: n === 0 }]} style={`--turn:${n}`}>
               <img
-                data-app={app.id}
+                class="page"
                 src={`/work/${app.pages[n]}-${lang}.webp`}
                 alt={`${l[app.id].name}: ${l[app.id].pages[n]}`}
                 width="660"
                 height="1434"
                 loading="lazy"
-                decoding="async"
+                decoding="sync"
                 draggable="false"
               />
-            ))}
-          </div>
-          <img class="frame" src="/iphone-18-pro-max.svg" alt="" width="479" height="986" draggable="false" />
+              <img class="frame" src="/iphone-18-pro-max.svg" alt="" width="479" height="986" draggable="false" />
+            </div>
+          ))}
         </div>
       ))}
     </div>
@@ -66,7 +74,7 @@ const chosen = apps
           <label data-app={app.id}>
             <input class="sr-only" type="radio" name="app" value={app.id} checked={i === 0} />
             <img src={app.icon} alt="" width="52" height="52" />
-            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1.500" y="1.500" width="61" height="61" rx="19" pathLength="1" /><rect class="time" x="1.500" y="1.500" width="61" height="61" rx="19" pathLength="1" /></svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d={ring} /><path class="time" d={ring} pathLength="1" /></svg>
             <span class="sr-only">{l[app.id].name}</span>
           </label>
         ))}
@@ -77,20 +85,86 @@ const chosen = apps
 </section>
 
 <script>
+  import { apps as all } from "../data/site";
+  import { flow } from "../flow";
+
   const library = document.querySelector<HTMLElement>(".library")!;
   const apps = [...library.querySelectorAll<HTMLInputElement>("[name=app]")];
   const control = library.querySelector<HTMLButtonElement>(".control")!;
   const phones = library.querySelector<HTMLElement>(".phones")!;
+  const threes = [...phones.querySelectorAll<HTMLElement>(".three")];
+  const canvas = library.querySelector("canvas")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const sideways = matchMedia("(max-width: 900px)"); // as in the styles below
+  const chosen = () => apps.findIndex((app) => app.checked);
 
+  let now = chosen();
   let seen = false; // it waits until the visitor reaches it
   let paused = false; // by the button
   const rest = () => library.classList.toggle("resting", !seen || paused || !!library.querySelector("input:focus-visible, .about :focus-visible"));
 
-  const go = (steps: number) => {
-    const now = apps.findIndex((app) => app.checked);
-    apps[(now + steps + apps.length) % apps.length].checked = true;
+  // The colours carry on from where they were on the page before, so that a change of language does not move them.
+  let time = 30;
+  try {
+    time = Number(sessionStorage.getItem("library-colours")) || time;
+  } catch {}
+  const colours = flow(canvas, all[now].colours, time);
+  canvas.addEventListener("webglcontextlost", () => (canvas.hidden = true));
+  addEventListener("pagehide", () => {
+    try {
+      if (colours) sessionStorage.setItem("library-colours", String(colours.time));
+    } catch {}
+  });
+  const fit = () => {
+    const box = library.getBoundingClientRect();
+    const at = phones.getBoundingClientRect();
+    const across = (at.left + at.width / 2 - box.left) / box.width;
+    // In Arabic the picture is turned over, so that the words have the same colours behind them.
+    colours?.fit(box.width, box.height, document.dir === "rtl" ? 1 - across : across, (at.top + at.height / 2 - box.top) / box.height);
   };
+  new ResizeObserver(fit).observe(library);
+  library.classList.toggle("flowing", !!colours);
+
+  // The phones on show leave on one side and the next ones come in from the other.
+  let back = false;
+  const change = () => {
+    const next = chosen();
+    if (next === now) return;
+    const [leaving, coming] = [threes[now], threes[next]];
+    now = next;
+    const atOnce = still.matches || "switching" in document.documentElement.dataset;
+    const way = back ? -1 : 1;
+    colours?.show(all[now].colours, sideways.matches ? [way, 0] : [0, way], atOnce);
+    if (atOnce) {
+      library.classList.add("at-once");
+      requestAnimationFrame(() => library.classList.remove("at-once"));
+    }
+    leaving.classList.toggle("before", !back);
+    leaving.dataset.moving = "";
+    if ("moving" in coming.dataset) {
+      delete coming.dataset.moving; // it was still on its way out, so it turns round where it is
+    } else {
+      coming.classList.toggle("before", back);
+      coming.classList.add("waiting");
+      coming.getBoundingClientRect();
+      coming.classList.remove("waiting");
+    }
+    back = false;
+  };
+  for (const three of threes)
+    three.addEventListener("transitionend", (e) => {
+      if (e.target === three) delete three.dataset.moving; // it is out of sight
+    });
+
+  const go = (steps: number) => {
+    back = steps < 0;
+    apps[(now + steps + apps.length) % apps.length].checked = true;
+    change();
+  };
+  library.addEventListener("change", () => {
+    back = chosen() < now;
+    change();
+  });
 
   // The line around the chosen icon is the clock: when it has gone all the way round, the next app comes.
   library.addEventListener("animationend", (e) => {
@@ -100,6 +174,7 @@ const chosen = apps
   const start = () => {
     library.classList.toggle("moving", !still.matches);
     control.hidden = still.matches;
+    colours?.run(seen && !still.matches);
   };
   still.addEventListener("change", start);
   start();
@@ -127,53 +202,60 @@ const chosen = apps
 
   new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    // The other apps' pages are fetched now, so that none of them slides in empty.
-    if (seen) for (const page of phones.querySelectorAll("img")) page.loading = "eager";
+    // The other apps' pages are fetched now, so that no phone comes in with an empty screen.
+    if (seen) for (const page of phones.querySelectorAll<HTMLImageElement>(".page")) page.loading = "eager";
     rest();
-  }, { threshold: 0.35 }).observe(library);
+    start();
+  }, { threshold: 0.2 }).observe(library);
 </script>
 
 <style>
   .library {
-    --slide: 0.85s;
-    --ease: cubic-bezier(0.6, 0, 0.12, 1);
+    --slide: 1.15s;
+    --ease: cubic-bezier(0.72, 0, 0.14, 1);
     position: relative;
+    display: grid;
     overflow: hidden;
+    /* It fills the screen under the header. */
+    min-height: min(100svh - 76px, 1080px);
     margin-block: calc(var(--section) / 2);
-    padding-block: clamp(56px, 7vw, 96px);
-    background: var(--tone);
+    padding-block: clamp(48px, 7.5svh, 88px);
+    scroll-margin-top: -20px;
     color: var(--on);
-    transition: color 0.35s 0.15s, background-color var(--slide);
+    transition: color 0.4s 0.45s;
   }
 
-  /* What belongs to the chosen app comes in on top. What was there before waits underneath until it is covered. */
+  /* The still version of the colours, for browsers without WebGL. The canvas covers it. */
   .colours {
     position: absolute;
     inset: 0;
-    isolation: isolate;
+    background:
+      radial-gradient(38% 58% at var(--at) 52%, var(--c5), transparent),
+      radial-gradient(70% 90% at 88% 4%, var(--c2), transparent),
+      radial-gradient(70% 90% at 12% 100%, var(--c3), transparent),
+      radial-gradient(60% 80% at 96% 100%, var(--c4), transparent),
+      var(--c1);
+    --at: 68%;
   }
-  .colours > *,
-  .glass > * {
-    position: absolute;
-    inset: 0;
-    z-index: var(--shown, 0);
-    visibility: hidden;
-    transition: calc(var(--shown, 0) * var(--slide)) var(--ease) calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s));
+  .colours:dir(rtl) {
+    --at: 32%;
   }
-  .colours > * {
-    transition-property: clip-path, visibility, z-index;
-    transition-delay: calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s)), calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s)), 0s;
-    clip-path: circle(calc(var(--shown, 0) * 106%) at var(--at));
-    --at: 68% 50%;
+  canvas {
+    display: none;
+    width: 100%;
+    height: 100%;
   }
-  .colours > *:dir(rtl) {
-    --at: 32% 50%;
+  .flowing canvas:not([hidden]) {
+    display: block;
+  }
+  canvas:dir(rtl) {
+    scale: -1 1;
   }
 
   .layout {
     position: relative;
     display: grid;
-    grid-template: auto 1fr auto / minmax(0, 400px) minmax(0, 1fr);
+    grid-template: auto 1fr auto / minmax(0, 384px) minmax(0, 1fr);
     column-gap: 40px;
   }
   h2,
@@ -193,20 +275,52 @@ const chosen = apps
   .about > * {
     grid-area: 1 / 1;
     visibility: hidden;
-    opacity: var(--shown, 0);
-    translate: 0 calc((1 - var(--shown, 0)) * 14px);
-    transition: calc(0.12s + var(--shown, 0) * 0.35s) ease-out calc(var(--shown, 0) * 0.25s);
-    transition-property: opacity, translate, visibility;
+    transition: visibility 0s calc((1 - var(--shown, 0)) * 0.2s);
   }
-  h3 {
-    font-size: 2.5rem;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+  /* The words go quickly, and the next ones come line by line when the phones are nearly in place. */
+  .about > * > * {
+    --line: 0;
+    opacity: var(--shown, 0);
+    translate: 0 calc((1 - var(--shown, 0)) * 18px);
+    transition: calc(0.18s + var(--shown, 0) * 0.6s) cubic-bezier(0.16, 1, 0.3, 1) calc(var(--shown, 0) * (0.55s + var(--line) * 0.07s));
+    transition-property: opacity, translate;
+  }
+  .about > * > :nth-child(2) {
+    --line: 1;
+  }
+  .about > * > :nth-child(3) {
+    --line: 2;
+  }
+  .about > * > :nth-child(4) {
+    --line: 3;
+  }
+  /* The companies' own logos. Over their colour, the mark is white and the word takes the colour of the text. */
+  .logo-of {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 92px;
+    overflow: visible;
+  }
+  .logo-of :global(.mark) {
+    fill: #fff;
+  }
+  .logo-of :global(.word) {
+    fill: currentColor;
+  }
+  .roxcab,
+  .driver {
+    height: 56px;
+  }
+  .bzaar {
+    height: 72px;
   }
   .type {
-    margin-block: 6px 14px;
-    font-size: 1.1875rem;
+    margin-block: 24px 10px;
+    font-size: 1.5rem;
     font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
   .about a {
     display: inline-block;
@@ -218,14 +332,43 @@ const chosen = apps
   }
 
   .phones {
-    --wide: 296px;
+    --wide: clamp(272px, min(37svh, 22.5vw), 360px);
+    /* On a wide screen the phones are larger, and reach past the end of the column. */
+    justify-self: start;
+    width: calc(100% + clamp(0px, (100vw - 1400px) / 2, 100px));
+    display: grid;
     grid-area: 1 / 2 / 4 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     direction: ltr;
     touch-action: pan-y;
     user-select: none;
+  }
+  /* Phones that are not on show wait below the section, or above it when they have been seen ("before"). */
+  .three {
+    --away: perspective(1600px) translateY(150%) rotateX(-24deg) scale(0.94);
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s calc((1 - var(--shown, 0)) * (var(--slide) + 0.2s));
+  }
+  .three.before {
+    --away: perspective(1600px) translateY(-150%) rotateX(24deg) scale(0.94);
+  }
+  .library .three.waiting .phone {
+    transform: var(--from);
+    transition: none;
+  }
+  .three.waiting {
+    --from: perspective(1600px) translateY(150%) rotateX(-24deg) scale(0.94);
+  }
+  .three.waiting.before {
+    --from: perspective(1600px) translateY(-150%) rotateX(24deg) scale(0.94);
+  }
+  .library.at-once * {
+    transition: none !important;
   }
   /* Sizes come from the real phone: 78.0 mm wide, 163.4 mm tall. */
   .phone {
@@ -233,36 +376,29 @@ const chosen = apps
     flex: none;
     width: calc(var(--wide) * 0.84);
     aspect-ratio: 478.870 / 986.400;
-    margin-inline: -7px;
-    filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.26));
+    margin-inline: -9px;
+    /* The middle phone is nearest, so it sets off first. */
+    transform: var(--away);
+    transition: transform var(--slide) var(--ease) calc(var(--turn) * 0.085s);
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    inset: 3% 5%;
+    border-radius: 16% / 8%;
+    box-shadow: 0 34px 60px 6px rgb(0 0 0 / 0.36);
   }
   .middle {
     z-index: 1;
     width: var(--wide);
   }
-  .glass {
+  .page {
     position: absolute;
     inset: 1.541% 4.058%;
-    overflow: hidden;
-    isolation: isolate;
+    width: 91.884%;
+    height: 96.918%;
     border-radius: 12.500% / 5.753%;
     background: #000;
-  }
-  .glass img {
-    width: 100%;
-    height: 100%;
-    /* The first page sets off first. */
-    transition-property: transform, visibility, z-index;
-    transition-delay:
-      calc(var(--turn) * 0.07s + (1 - var(--shown, 0)) * (var(--slide) + 0.2s)),
-      calc((1 - var(--shown, 0)) * (var(--slide) + 0.35s)),
-      0s;
-    transition-duration: calc(var(--shown, 0) * var(--slide)), 0s, 0s;
-    transform: translateX(calc((1 - var(--shown, 0)) * var(--from)));
-    --from: 102%;
-  }
-  :global([dir="rtl"]) .glass img {
-    --from: -102%;
   }
   .frame {
     position: absolute;
@@ -335,7 +471,7 @@ const chosen = apps
     opacity: var(--shown, 0);
     transition: opacity 0.3s;
   }
-  label rect:first-child {
+  label path:first-child {
     opacity: 0.28;
   }
   label:hover svg {
@@ -349,7 +485,7 @@ const chosen = apps
     outline-offset: 2px;
   }
   .moving label:has(:checked) .time {
-    animation: library-clock 6s linear both;
+    animation: library-clock 7s linear both;
   }
   .resting .time {
     animation-play-state: paused !important;
@@ -363,11 +499,16 @@ const chosen = apps
   /* Browsers that cannot follow the choice show the first app. */
   @supports not selector(:has(*)) {
     .library {
-      --tone: #fe971a;
+      --c1: #fa8d10;
+      --c2: #ffb636;
+      --c3: #f8602c;
+      --c4: #f27fa9;
+      --c5: #ffe0a3;
       --on: #04070c;
     }
     [data-app="rodi"] {
       --shown: 1;
+      --away: none;
       visibility: visible;
     }
     .choose {
@@ -381,40 +522,12 @@ const chosen = apps
       column-gap: 24px;
     }
     .phones {
-      --wide: clamp(196px, 23.5vw, 290px);
+      --wide: min((92vw - 328px) / 2.68, 290px); /* three phones, as wide as their column */
     }
-  }
-  @media (max-width: 900px) {
-    .layout {
-      grid-template: none / minmax(0, 1fr);
+    .roxcab,
+    .driver {
+      height: 48px;
     }
-    .colours > *,
-    .colours > *:dir(rtl) {
-      --at: 50% 62%;
-    }
-    .about {
-      padding-block: 28px 32px;
-    }
-    h3 {
-      font-size: 2rem;
-    }
-    .type {
-      margin-block: 4px 10px;
-      font-size: 1.125rem;
-    }
-    .about a {
-      margin-top: 12px;
-    }
-    .phones {
-      --wide: min(62vw, 270px);
-      grid-area: auto;
-    }
-    .choose {
-      justify-content: center;
-      margin-top: 32px;
-    }
-  }
-  @media (max-width: 420px) {
     .choose {
       gap: 8px;
     }
@@ -428,6 +541,75 @@ const chosen = apps
     label img {
       width: 42px;
       height: 42px;
+    }
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template: none / minmax(0, 1fr);
+    }
+    .colours,
+    .colours:dir(rtl) {
+      --at: 50%;
+    }
+    .about {
+      padding-block: 28px 32px;
+    }
+    .logo-of {
+      height: 76px;
+    }
+    .roxcab,
+    .driver {
+      height: 46px;
+    }
+    .bzaar {
+      height: 60px;
+    }
+    .type {
+      margin-block: 18px 8px;
+      font-size: 1.25rem;
+    }
+    .about a {
+      margin-top: 12px;
+    }
+    .phones {
+      --wide: min(62vw, 270px);
+      --far: calc(50vw + var(--wide) * 1.6);
+      grid-area: auto;
+    }
+    /* On a narrow screen they go past sideways, as a swipe does. */
+    .three,
+    .three.waiting {
+      --away: translateX(var(--far));
+      --from: translateX(var(--far));
+    }
+    .three.before,
+    .three.waiting.before {
+      --away: translateX(calc(var(--far) * -1));
+      --from: translateX(calc(var(--far) * -1));
+    }
+    :global([dir="rtl"]) .phones {
+      --far: calc(-50vw - var(--wide) * 1.6);
+    }
+    .phone {
+      transition-delay: 0s;
+    }
+    .choose {
+      justify-content: center;
+      margin-top: 32px;
+    }
+  }
+  @media (max-width: 370px) {
+    .control {
+      width: 44px;
+      height: 44px;
+    }
+    label {
+      width: 47px;
+      height: 47px;
+    }
+    label img {
+      width: 36px;
+      height: 36px;
     }
   }
 </style>

@@ -66,6 +66,24 @@ const d = t.delivery;
     background: var(--paper);
     box-shadow: var(--lift-2);
   }
+  /* It comes up over the request as the visitor scrolls. */
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .handover {
+        /* Not the short "animation:", which the build would join with the timeline into something browsers skip. */
+        animation-name: hand-over;
+        animation-timing-function: linear;
+        animation-fill-mode: backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 420px;
+      }
+    }
+  }
+  @keyframes hand-over {
+    from {
+      translate: 0 120px;
+    }
+  }
   dl {
     display: grid;
     gap: 18px;
