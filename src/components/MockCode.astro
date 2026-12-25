@@ -1,8 +1,8 @@
 ---
-// The sample project in a code editor. The booking it creates is the one in the app and in the dashboard.
+// The sample project in a code editor, light or dark with the site. The booking it creates is the one in the app and in the dashboard.
 import Icon from "./MockIcon.astro";
 
-const [plain, key, text, note, call, type] = ["#dfe3ec", "#b79bff", "#e9c58f", "#7c8496", "#8fc7ff", "#7fd6c2"];
+const [plain, key, text, note, call, type] = ["plain", "key", "text", "note", "call", "type"].map((name) => `var(--c-${name})`);
 const tokens =
   /(\/\/.*)|("[^"]*")|\b(export|async|function|const|await|return|new)\b|\b(BookingInput|Promise)\b|([\w]+)(?=\()|(\b\d+\b)/g;
 
@@ -41,8 +41,8 @@ const code = `export async function createBooking(input: BookingInput) {
 
 const tree = [
   { name: "app", level: 0, folder: true },
-  { name: "Booking.tsx", level: 1, kind: "#8fc7ff" },
-  { name: "Search.tsx", level: 1, kind: "#8fc7ff" },
+  { name: "Booking.tsx", level: 1, kind: call },
+  { name: "Search.tsx", level: 1, kind: call },
   { name: "api", level: 0, folder: true },
   { name: "bookings.ts", level: 1, kind: key, on: true, mark: "M" },
   { name: "flights.ts", level: 1, kind: key },
@@ -59,103 +59,103 @@ const row = 10.9;
 const active = 10;
 ---
 <svg viewBox="0 0 500 350" aria-hidden="true" direction="ltr">
-  <rect width="500" height="350" fill="#0b0f18" />
+  <rect width="500" height="350" fill="var(--c-page)" />
 
   <!-- title bar -->
-  <rect width="500" height="24" fill="#161b27" />
-  <circle cx="13" cy="12" r="3.200" fill="#3d4455" /><circle cx="23" cy="12" r="3.200" fill="#3d4455" /><circle cx="33" cy="12" r="3.200" fill="#3d4455" />
-  <rect x="166" y="5" width="168" height="14" rx="4.500" fill="#0b0f18" stroke="#2a3142" stroke-width="0.800" />
-  <Icon name="search" x={217} y={8.500} size={7} colour="#7c8496" />
-  <text x="256" y="14.800" font-size="7.800" fill="#9ba1af" text-anchor="middle">travel-booking</text>
+  <rect width="500" height="24" fill="var(--c-bar)" />
+  <circle cx="13" cy="12" r="3.200" fill="var(--c-dot)" /><circle cx="23" cy="12" r="3.200" fill="var(--c-dot)" /><circle cx="33" cy="12" r="3.200" fill="var(--c-dot)" />
+  <rect x="166" y="5" width="168" height="14" rx="4.500" fill="var(--c-page)" stroke="var(--c-edge)" stroke-width="0.800" />
+  <Icon name="search" x={217} y={8.500} size={7} colour="var(--c-note)" />
+  <text x="256" y="14.800" font-size="7.800" fill="var(--c-soft)" text-anchor="middle">travel-booking</text>
   <rect x="436" y="5.500" width="54" height="13" rx="4" fill="#7030ef" /><path d="M444.500 9.200v5.600l4.600-2.800z" fill="#fff" />
   <text x="453.500" y="14.700" font-size="7.600" font-weight="500" fill="#fff">Deploy</text>
 
   <!-- activity bar -->
-  <rect y="24" width="24" height="311" fill="#111622" />
-  <rect y="31" width="1.800" height="17" fill="#8f5cff" />
-  <Icon name="files" x={6} y={33.500} size={12} colour="#fff" />
-  <Icon name="search" x={6.500} y={57} size={11} colour="#7c8496" />
-  <Icon name="branch" x={6} y={79.500} size={12} colour="#7c8496" />
+  <rect y="24" width="24" height="311" fill="var(--c-side)" />
+  <rect y="31" width="1.800" height="17" fill="var(--c-mark)" />
+  <Icon name="files" x={6} y={33.500} size={12} colour="var(--c-strong)" />
+  <Icon name="search" x={6.500} y={57} size={11} colour="var(--c-note)" />
+  <Icon name="branch" x={6} y={79.500} size={12} colour="var(--c-note)" />
   <circle cx="18" cy="81" r="3.400" fill="#7030ef" /><text x="18" y="83" font-size="5" font-weight="600" fill="#fff" text-anchor="middle">2</text>
-  <Icon name="chart" x={6} y={103} size={12} colour="#7c8496" />
-  <Icon name="settings" x={6} y={316} size={12} colour="#7c8496" />
+  <Icon name="chart" x={6} y={103} size={12} colour="var(--c-note)" />
+  <Icon name="settings" x={6} y={316} size={12} colour="var(--c-note)" />
 
   <!-- files of the project -->
-  <rect x="24" y="24" width="94" height="311" fill="#0f1420" />
-  <text x="33" y="39" font-size="7.400" font-weight="600" fill="#c3c7d1">Project</text>
+  <rect x="24" y="24" width="94" height="311" fill="var(--c-panel)" />
+  <text x="33" y="39" font-size="7.400" font-weight="600" fill="var(--c-label)">Project</text>
   <g font-size="7.900">
     {tree.map((file, i) => {
       const y = 53 + i * 14.200;
       const x = 33 + file.level * 9;
       return (
         <>
-          {file.on && <rect x="28" y={y - 9.500} width="86" height="13.500" rx="3.500" fill="#272052" />}
-          {file.folder ? <path d={`M${x + 0.500} ${y - 4.500}l2.500 2.500 2.500-2.500`} fill="none" stroke="#7c8496" stroke-width="1" stroke-linecap="round" /> : <rect x={x} y={y - 6} width="5.500" height="5.500" rx="1.500" fill={file.kind} />}
-          <text x={x + 9} y={y - 0.300} fill={file.on ? "#fff" : file.folder ? "#c3c7d1" : "#9ba1af"}>{file.name}</text>
+          {file.on && <rect x="28" y={y - 9.500} width="86" height="13.500" rx="3.500" fill="var(--c-file)" />}
+          {file.folder ? <path d={`M${x + 0.500} ${y - 4.500}l2.500 2.500 2.500-2.500`} fill="none" stroke="var(--c-note)" stroke-width="1" stroke-linecap="round" /> : <rect x={x} y={y - 6} width="5.500" height="5.500" rx="1.500" fill={file.kind} />}
+          <text x={x + 9} y={y - 0.300} fill={file.on ? "var(--c-strong)" : file.folder ? "var(--c-label)" : "var(--c-soft)"}>{file.name}</text>
           {file.mark && <text x="110" y={y - 0.300} font-size="6.600" font-weight="600" fill={file.mark === "M" ? text : type} text-anchor="end">{file.mark}</text>}
         </>
       );
     })}
   </g>
-  <path d="M33 243h76" stroke="#232a3a" />
-  <text x="33" y="257" font-size="7.400" font-weight="600" fill="#c3c7d1">Releases</text>
+  <path d="M33 243h76" stroke="var(--c-line)" />
+  <text x="33" y="257" font-size="7.400" font-weight="600" fill="var(--c-label)">Releases</text>
   {[["2.4.0", "Live"], ["2.3.1", ""], ["2.3.0", ""]].map(([version, live], i) => (
     <>
-      <circle cx="36" cy={267.500 + i * 13.500} r="2.200" fill={i ? "#3d4455" : "#3ecf8e"} />
-      <text x="43" y={270.200 + i * 13.500} font-size="7.600" fill={i ? "#7c8496" : "#dfe3ec"}>{version}</text>
-      {live && <text x="110" y={270.200} font-size="7" fill="#3ecf8e" text-anchor="end">{live}</text>}
+      <circle cx="36" cy={267.500 + i * 13.500} r="2.200" fill={i ? "var(--c-dot)" : "var(--c-good)"} />
+      <text x="43" y={270.200 + i * 13.500} font-size="7.600" fill={i ? "var(--c-note)" : "var(--c-plain)"}>{version}</text>
+      {live && <text x="110" y={270.200} font-size="7" fill="var(--c-good)" text-anchor="end">{live}</text>}
     </>
   ))}
 
   <!-- open files -->
-  <rect x="118" y="24" width="382" height="21" fill="#111622" />
-  <rect x="118" y="24" width="82" height="21" fill="#0b0f18" /><rect x="118" y="24" width="82" height="1.600" fill="#8f5cff" />
+  <rect x="118" y="24" width="382" height="21" fill="var(--c-side)" />
+  <rect x="118" y="24" width="82" height="21" fill="var(--c-page)" /><rect x="118" y="24" width="82" height="1.600" fill="var(--c-mark)" />
   <g font-size="8">
-    <rect x="126" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="136" y="37.700" fill="#fff">bookings.ts</text><circle cx="189" cy="35" r="2" fill="#c3c7d1" />
-    <rect x="209" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="219" y="37.700" fill="#8a91a1">payments.ts</text>
-    <rect x="282" y="32" width="5.500" height="5.500" rx="1.500" fill={text} /><text x="292" y="37.700" fill="#8a91a1">schema.sql</text>
+    <rect x="126" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="136" y="37.700" fill="var(--c-strong)">bookings.ts</text><circle cx="189" cy="35" r="2" fill="var(--c-label)" />
+    <rect x="209" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="219" y="37.700" fill="var(--c-mute)">payments.ts</text>
+    <rect x="282" y="32" width="5.500" height="5.500" rx="1.500" fill={text} /><text x="292" y="37.700" fill="var(--c-mute)">schema.sql</text>
   </g>
-  <text x="126" y="56.500" font-size="7.200" fill="#7c8496">api  ›  bookings.ts  ›  <tspan fill="#c3c7d1">createBooking</tspan></text>
+  <text x="126" y="56.500" font-size="7.200" fill="var(--c-note)">api  ›  bookings.ts  ›  <tspan fill="var(--c-label)">createBooking</tspan></text>
 
   <!-- code -->
-  <rect x="118" y={64 + active * row} width="344" height={row} fill="#1a1d38" />
-  <path d={`M151.500 ${64 + row}V${64 + row * 18}`} stroke="#1f2636" stroke-width="0.800" />
-  <path d={`M161.700 ${64 + row * 5}V${64 + row * 7}M161.700 ${64 + row * 10}V${64 + row * 17}`} stroke="#1f2636" stroke-width="0.800" />
-  <path d={`M171.900 ${64 + row * 11}V${64 + row * 14}`} stroke="#4a3f86" stroke-width="0.800" />
+  <rect x="118" y={64 + active * row} width="344" height={row} fill="var(--c-row)" />
+  <path d={`M151.500 ${64 + row}V${64 + row * 18}`} stroke="var(--c-guide)" stroke-width="0.800" />
+  <path d={`M161.700 ${64 + row * 5}V${64 + row * 7}M161.700 ${64 + row * 10}V${64 + row * 17}`} stroke="var(--c-guide)" stroke-width="0.800" />
+  <path d={`M171.900 ${64 + row * 11}V${64 + row * 14}`} stroke="var(--c-guide-on)" stroke-width="0.800" />
   <g class="code-text" font-size="8.500">
     {code.map((line, i) => (
       <>
-        <text x="140" y={71.700 + i * row} font-size="7.400" fill={i === active ? "#c3c7d1" : "#525a6b"} text-anchor="end">{i + 12}</text>
+        <text x="140" y={71.700 + i * row} font-size="7.400" fill={i === active ? "var(--c-label)" : "var(--c-faint)"} text-anchor="end">{i + 12}</text>
         <text x="151" y={71.700 + i * row} xml:space="preserve">{parts(line).map(([part, colour]) => <tspan fill={colour}>{part}</tspan>)}</text>
       </>
     ))}
   </g>
-  {[3, 5, 6, 12].map((i) => <rect x="143.500" y={65 + i * row} width="1.600" height={row - 2} fill="#3ecf8e" />)}
-  <rect x="386.500" y={65.200 + active * row} width="1.200" height="8.600" fill="#b79bff" />
+  {[3, 5, 6, 12].map((i) => <rect x="143.500" y={65 + i * row} width="1.600" height={row - 2} fill="var(--c-good)" />)}
+  <rect x="386.500" y={65.200 + active * row} width="1.200" height="8.600" fill="var(--c-key)" />
 
   <!-- the whole file, small -->
   <g opacity="0.550">
-    {code.concat(code, code).slice(0, 52).map((line, i) => line.trim() && <rect x={469 + (line.length - line.trimStart().length)} y={66 + i * 3.600} width={Math.min(24, line.trim().length * 0.440)} height="1.500" rx="0.700" fill={/const|return|await|export/.test(line) ? key : /\/\//.test(line) ? "#525a6b" : "#8a91a1"} />)}
+    {code.concat(code, code).slice(0, 52).map((line, i) => line.trim() && <rect x={469 + (line.length - line.trimStart().length)} y={66 + i * 3.600} width={Math.min(24, line.trim().length * 0.440)} height="1.500" rx="0.700" fill={/const|return|await|export/.test(line) ? key : /\/\//.test(line) ? "var(--c-faint)" : "var(--c-mute)"} />)}
   </g>
-  <rect x="465" y="64" width="33" height="72" fill="#fff" opacity="0.050" />
+  <rect x="465" y="64" width="33" height="72" fill="var(--c-strong)" opacity="0.050" />
 
   <!-- tests -->
-  <rect x="118" y="275" width="382" height="60" fill="#0f1420" /><path d="M118 275h382" stroke="#232a3a" />
-  <g font-size="7.600"><text x="128" y="287.500" font-weight="600" fill="#fff">Tests</text><path d="M128 291.500h18" stroke="#8f5cff" stroke-width="1.400" /><text x="156" y="287.500" fill="#7c8496">Terminal</text><text x="195" y="287.500" fill="#7c8496">Problems</text><rect x="230" y="280.700" width="10" height="9" rx="3" fill="#232a3a" /><text x="235" y="287.400" font-size="6.600" fill="#9ba1af" text-anchor="middle">0</text></g>
+  <rect x="118" y="275" width="382" height="60" fill="var(--c-panel)" /><path d="M118 275h382" stroke="var(--c-line)" />
+  <g font-size="7.600"><text x="128" y="287.500" font-weight="600" fill="var(--c-strong)">Tests</text><path d="M128 291.500h18" stroke="var(--c-mark)" stroke-width="1.400" /><text x="156" y="287.500" fill="var(--c-note)">Terminal</text><text x="195" y="287.500" fill="var(--c-note)">Problems</text><rect x="230" y="280.700" width="10" height="9" rx="3" fill="var(--c-line)" /><text x="235" y="287.400" font-size="6.600" fill="var(--c-soft)" text-anchor="middle">0</text></g>
   <g class="code-text" font-size="7.800">
     {tests.map(([name, count, time], i) => (
       <>
-        <circle cx="131.500" cy={302 + i * 11.500} r="3.200" fill="#123b30" /><path d={`M130 ${302.100 + i * 11.500}l1.100 1.200 2-2.300`} fill="none" stroke="#3ecf8e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-        <text x="140" y={304.600 + i * 11.500} fill="#dfe3ec">{name}</text>
-        <text x="232" y={304.600 + i * 11.500} fill="#7c8496">{count} tests</text>
-        <text x="288" y={304.600 + i * 11.500} fill="#7c8496">{time} ms</text>
+        <circle cx="131.500" cy={302 + i * 11.500} r="3.200" fill="var(--c-good-soft)" /><path d={`M130 ${302.100 + i * 11.500}l1.100 1.200 2-2.300`} fill="none" stroke="var(--c-good)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="140" y={304.600 + i * 11.500} fill="var(--c-plain)">{name}</text>
+        <text x="232" y={304.600 + i * 11.500} fill="var(--c-note)">{count} tests</text>
+        <text x="288" y={304.600 + i * 11.500} fill="var(--c-note)">{time} ms</text>
       </>
     ))}
-    <text x="128" y="328.800" fill="#3ecf8e">23 passed</text><text x="176" y="328.800" fill="#7c8496">in 0.36 s</text>
+    <text x="128" y="328.800" fill="var(--c-good)">23 passed</text><text x="176" y="328.800" fill="var(--c-note)">in 0.36 s</text>
   </g>
   <!-- how much of the code is tested -->
-  <text x="488" y="304.600" font-size="7.600" fill="#9ba1af" text-anchor="end">Coverage 96%</text>
-  <rect x="418" y="310" width="70" height="4" rx="2" fill="#232a3a" /><rect x="418" y="310" width="67.200" height="4" rx="2" fill="#3ecf8e" />
+  <text x="488" y="304.600" font-size="7.600" fill="var(--c-soft)" text-anchor="end">Coverage 96%</text>
+  <rect x="418" y="310" width="70" height="4" rx="2" fill="var(--c-line)" /><rect x="418" y="310" width="67.200" height="4" rx="2" fill="var(--c-good)" />
 
   <!-- status -->
   <rect y="335" width="500" height="15" fill="#7030ef" />
@@ -163,6 +163,60 @@ const active = 10;
   <g font-size="7.600" fill="#fff"><text x="20" y="345.300">main</text><path d="M49 342.700l1.800 2 3.200-3.800" fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round" /><text x="58" y="345.300">All checks passed</text><text x="492" y="345.300" text-anchor="end">Deployed to production</text><text x="384" y="345.300" text-anchor="end">TypeScript</text><text x="334" y="345.300" text-anchor="end">Ln 22, Col 47</text></g>
 </svg>
 <style>
+  svg {
+    --c-page: #fff;
+    --c-bar: #f2f3f6;
+    --c-side: #f5f6f9;
+    --c-panel: #f9fafc;
+    --c-row: #f3eefe;
+    --c-file: #e8defd;
+    --c-line: #e3e5eb;
+    --c-edge: #d9dce4;
+    --c-guide: #e8eaf0;
+    --c-guide-on: #c0a2fb;
+    --c-dot: #c6cad5;
+    --c-faint: #9ba0ad;
+    --c-note: #6b6f7b;
+    --c-mute: #6b6f7b;
+    --c-soft: #5a5e6b;
+    --c-label: #333743;
+    --c-plain: #1c212d;
+    --c-strong: #04070c;
+    --c-mark: #7030ef;
+    --c-key: #6a24e0;
+    --c-text: #935700;
+    --c-call: #0b5fae;
+    --c-type: #0c7566;
+    --c-good: #17805a;
+    --c-good-soft: #d8f1e5;
+  }
+  :global([data-theme="dark"]) svg {
+    --c-page: #0b0f18;
+    --c-bar: #161b27;
+    --c-side: #111622;
+    --c-panel: #0f1420;
+    --c-row: #1a1d38;
+    --c-file: #272052;
+    --c-line: #232a3a;
+    --c-edge: #2a3142;
+    --c-guide: #1f2636;
+    --c-guide-on: #4a3f86;
+    --c-dot: #3d4455;
+    --c-faint: #525a6b;
+    --c-note: #7c8496;
+    --c-mute: #8a91a1;
+    --c-soft: #9ba1af;
+    --c-label: #c3c7d1;
+    --c-plain: #dfe3ec;
+    --c-strong: #fff;
+    --c-mark: #8f5cff;
+    --c-key: #b79bff;
+    --c-text: #e9c58f;
+    --c-call: #8fc7ff;
+    --c-type: #7fd6c2;
+    --c-good: #3ecf8e;
+    --c-good-soft: #123b30;
+  }
   .code-text {
     font-family: var(--mono);
     white-space: pre;
