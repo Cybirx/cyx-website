@@ -1,0 +1,193 @@
+---
+// Paying with Apple Pay on the sample phone, over and over: the sheet comes up, the side button is pressed twice,
+// Face ID looks, done. The sheet follows Apple's picture of it in iOS 27, in points. With reduced motion it is open.
+import { applePay } from "./icons";
+import { smooth } from "../smooth";
+import { useLang } from "../i18n";
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const { t, rtl } = useLang(Astro.currentLocale);
+const m = t.mock.app.pay;
+const at = (x: number, y: number) => `translate(${x} ${y})${rtl ? " scale(-1 1)" : ""}`;
+const top = 372.5;
+---
+<svg viewBox="0 0 440 956" aria-hidden="true" direction={rtl ? "rtl" : "ltr"}>
+  <defs>
+    <linearGradient id={`${id}-card`} x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8d5bff" /><stop offset="0.550" stop-color="#6424e0" /><stop offset="1" stop-color="#2c0c7c" /></linearGradient>
+    <linearGradient id={`${id}-silver`} x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eceef2" /><stop offset="1" stop-color="#a9adb8" /></linearGradient>
+    <linearGradient id={`${id}-blue`} x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c6fb8" /><stop offset="1" stop-color="#0b8fd6" /></linearGradient>
+    <linearGradient id={`${id}-green`} x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5fec90" /><stop offset="1" stop-color="#1cad38" /></linearGradient>
+    <clipPath id={`${id}-face`}><rect x="134" y="172" width="172" height="108" rx="7" /></clipPath>
+    <radialGradient id={`${id}-shade`}><stop stop-opacity="0.620" /><stop offset="0.450" stop-opacity="0.450" /><stop offset="1" stop-opacity="0" /></radialGradient>
+  </defs>
+  <g class="pay">
+    <rect class="dim" width="440" height="956" />
+
+    <!-- the side button is on the same side in both languages -->
+    <g class="hint">
+      <ellipse cx="440" cy="284" rx="300" ry="190" fill={`url(#${id}-shade)`} />
+      <g font-size="25" font-weight="600" fill="#fff" text-anchor={rtl ? "start" : "end"}>
+        <text x="410" y="279">{m.click[0]}</text><text x="410" y="309">{m.click[1]}</text>
+      </g>
+      <rect class="side" x="424" y="232" width="30" height="104" rx="8" fill="#fff" />
+    </g>
+
+    <g class="sheet">
+      <g transform={`${rtl ? "translate(440) scale(-1 1) " : ""}translate(0 ${top})`}>
+        <path d={smooth(8.5, 0, 423, 575, 45)} fill="var(--s-sheet)" />
+
+        <circle cx="46" cy="38" r="22.500" fill="var(--s-close)" stroke="var(--s-edge)" stroke-width="0.800" />
+        <path d="M38 30l16 16M54 30L38 46" stroke="var(--s-ink)" stroke-width="2.200" stroke-linecap="round" />
+        <path d={applePay} fill="var(--s-ink)" transform={`${at(220, 38)} scale(3.200) translate(-11.980 -12.200)`} />
+
+        <text transform={at(220, 94)} font-size="17" fill="var(--s-mute)" text-anchor="middle">{m.to}</text>
+        <text transform={at(220, 137)} font-size="38" font-weight="600" letter-spacing={rtl ? 0 : -0.8} fill="var(--s-ink)" text-anchor="middle">{m.amount}</text>
+
+        <!-- cards -->
+        <path d="M93 191.500l66 5v70l-66 -8.300q-4.500-.300-4.500-4.500v-57.900q0-4.300 4.500-4.300z" transform="translate(0 -1)" fill={`url(#${id}-silver)`} />
+        <path d="M347 191.500l-66 5v70l66 -8.300q4.500-.300 4.500-4.500v-57.900q0-4.300-4.500-4.300z" transform="translate(0 -1)" fill={`url(#${id}-blue)`} />
+        <text direction="ltr" text-anchor={rtl ? "end" : "start"} transform={at(94, 251)} font-size="7.500" fill="#3c404c">•••• 1234</text>
+        <text direction="ltr" text-anchor={rtl ? "start" : "end"} transform={at(346, 251)} font-size="7.500" fill="#fff">8810</text>
+        <rect x="132" y="173" width="176" height="110" rx="9" fill="#000" opacity="0.100" />
+        <g clip-path={`url(#${id}-face)`}>
+          <rect x="134" y="172" width="172" height="108" fill={`url(#${id}-card)`} />
+          <circle cx="286" cy="176" r="78" fill="#fff" opacity="0.090" /><circle cx="302" cy="196" r="52" fill="#fff" opacity="0.080" />
+        </g>
+        <text transform={at(145, 192)} font-size="11.500" font-weight="600" fill="#fff">{m.card}</text>
+        <text direction="ltr" text-anchor={rtl ? "end" : "start"} transform={at(145, 269)} font-size="11.500" fill="#fff">•••• 4242</text>
+        <path transform="translate(284 262)" d="M-7-4a8 8 0 0 1 0 8M-3-6.500a13 13 0 0 1 0 13M1-9a18 18 0 0 1 0 18" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" />
+
+        <rect x="103.500" y="304.500" width="233" height="31" rx="15.500" fill="var(--s-pill)" />
+        <text transform={at(220, 324.800)} font-size="14" font-weight="600" fill="var(--s-mute)" text-anchor="middle">{m.other}</text>
+
+        <!-- the chosen card -->
+        <path d={smooth(24.5, 359.5, 391, 92, 26)} fill="var(--s-paper)" />
+        <circle cx="62.500" cy="397.500" r="19" fill={`url(#${id}-green)`} />
+        <rect x="52.500" y="390" width="20" height="15" rx="3" fill="#fff" /><rect x="52.500" y="393" width="20" height="3" fill="#37c25c" /><rect x="55" y="399.500" width="4" height="3" rx="0.800" fill="#37c25c" />
+        <text transform={at(97, 389.500)} font-size="15" fill="var(--s-mute)">{m.card}</text>
+        <text transform={at(97, 412)} font-size="17" fill="var(--s-ink)">{m.line}</text>
+        <text direction="ltr" text-anchor={rtl ? "end" : "start"} transform={at(97, 432.500)} font-size="15" fill="var(--s-mute)">•••• 4242</text>
+        <path d="M390.500 398.500l6.500 7-6.500 7" fill="none" stroke="var(--s-faint)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- what happens now -->
+        <g class="ask">
+          <rect x="208" y="474" width="24" height="42" rx="6" fill="none" stroke="var(--s-blue)" stroke-width="2.600" /><path d="M235.500 484v10" stroke="var(--s-blue)" stroke-width="3.400" stroke-linecap="round" /><path d="M251 489h-8m3.500-4-4 4 4 4" fill="none" stroke="var(--s-blue)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" />
+          <text transform={at(220, 543)} font-size="16" font-weight="600" fill="var(--s-ink)" text-anchor="middle">{m.confirm}</text>
+        </g>
+        <g class="look" fill="none" stroke="var(--s-blue)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" transform="translate(196 478)">
+          <path d="M2 13V8a6 6 0 0 1 6-6h5M35 2h5a6 6 0 0 1 6 6v5M46 35v5a6 6 0 0 1-6 6h-5M13 46H8a6 6 0 0 1-6-6v-5" />
+          <path d="M15 17v4.500M33 17v4.500M24.500 17v9.500q0 2-2.500 2M15.500 33.500q8.500 7 17 0" />
+        </g>
+        <g class="done">
+          <circle cx="220" cy="496" r="21" fill="none" stroke="var(--s-blue)" stroke-width="3" /><path class="tick" d="M210.500 496.500l6.800 7 12.500-14" pathLength="1" fill="none" stroke="var(--s-blue)" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" />
+          <text transform={at(220, 543)} font-size="16" font-weight="600" fill="var(--s-ink)" text-anchor="middle">{m.done}</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .pay {
+    --s-sheet: #f2f2f7;
+    --s-paper: #fff;
+    --s-close: #fbfbfd;
+    --s-edge: #dcdce2;
+    --s-pill: #e3e3e9;
+    --s-ink: #000;
+    --s-mute: #7c7c82;
+    --s-faint: #c4c4c8;
+    --s-blue: #007aff;
+    font-family: var(--phone);
+  }
+  :global([data-theme="dark"]) .pay {
+    --s-sheet: #1c1c1e;
+    --s-paper: #2c2c2e;
+    --s-close: #2c2c2e;
+    --s-edge: #48484a;
+    --s-pill: #343437;
+    --s-ink: #fff;
+    --s-mute: #98989f;
+    --s-faint: #5a5a5f;
+    --s-blue: #0a84ff;
+  }
+  .dim {
+    fill: rgb(0 0 0 / 0.42);
+  }
+  /* One number, --at, runs from 0 to 100 during a payment, and every part of the drawing follows from it. (With an
+     animation of its own a part would become a layer, and its words would no longer be sharp.) */
+  .pay {
+    --at: 30;
+    opacity: clamp(0, (86 - var(--at)) / 4, 1); /* fades back to the trip */
+  }
+  .dim {
+    opacity: clamp(0, (var(--at) - 14) / 5, 1);
+  }
+  .sheet {
+    transform: translateY(calc(592px * pow(1 - clamp(0, (var(--at) - 14) / 7, 1), 4)));
+  }
+  .hint {
+    opacity: clamp(0, min((var(--at) - 20) / 3, (46 - var(--at)) / 2), 1);
+  }
+  /* Two presses: at 38 and at 41. */
+  .side {
+    transform: translateX(calc(9px * (clamp(0, min(var(--at) - 37, 39 - var(--at)), 1) + clamp(0, min(var(--at) - 40, 42 - var(--at)), 1))));
+  }
+  .ask {
+    opacity: clamp(0, (47 - var(--at)) / 2, 1);
+  }
+  .look {
+    opacity: clamp(0, min((var(--at) - 45.5) / 2, (59 - var(--at)) / 2), 1);
+  }
+  .done {
+    opacity: clamp(0, (var(--at) - 58.5) / 2, 1);
+  }
+  .tick {
+    stroke-dasharray: 1;
+    stroke-dashoffset: clamp(0, (64 - var(--at)) / 4, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pay {
+      animation: payment var(--pay) linear infinite backwards;
+    }
+  }
+  @property --at {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 30;
+  }
+  /* It stands still where nothing moves, so that the browser has nothing to do there. */
+  @keyframes payment {
+    0%,
+    11% {
+      --at: 11;
+    }
+    23% {
+      --at: 23;
+      animation-timing-function: step-end;
+    }
+    37% {
+      --at: 37;
+    }
+    47.5% {
+      --at: 47.5;
+      animation-timing-function: step-end;
+    }
+    57% {
+      --at: 57;
+    }
+    64% {
+      --at: 64;
+      animation-timing-function: step-end;
+    }
+    82% {
+      --at: 82;
+    }
+    86%,
+    100% {
+      --at: 86;
+    }
+  }
+</style>

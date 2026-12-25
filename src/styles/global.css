@@ -6,6 +6,17 @@
   font-display: swap;
   unicode-range: U+30-39;
 }
+/* The words that belong to the iPhone itself. Apple devices show their own font, others this one, which is close. */
+@font-face {
+  font-family: "Phone";
+  src: url("../fonts/phone-regular.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Phone";
+  src: url("../fonts/phone-semibold.woff2") format("woff2");
+  font-weight: 600;
+}
 
 :root {
   color-scheme: light;
@@ -59,6 +70,7 @@
 
   --sans: "Digits", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
+  --phone: -apple-system, BlinkMacSystemFont, "Phone", var(--sans);
   --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --wrap: 1240px;

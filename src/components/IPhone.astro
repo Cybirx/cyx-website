@@ -1,0 +1,55 @@
+---
+// The iPhone 18 Pro Max around a sample screen, with Apple's status bar. What goes inside is drawn on the
+// phone's own screen of 440 x 956 points.
+---
+<div class="iphone">
+  <div class="screen">
+    <slot />
+    <svg class="on-top" viewBox="0 0 440 956" direction="ltr">
+      <text x="90" y="37.700" font-size="17.500" font-weight="600" text-anchor="middle" letter-spacing="-0.200">9:41</text>
+      <g transform="translate(311 25.300)">
+        <path d="M19.200 1.146C19.200.513 18.722 0 18.133 0h-1.066C16.478 0 16 .513 16 1.146v9.934c0 .633.478 1.146 1.067 1.146h1.066c.589 0 1.067-.513 1.067-1.146zM11.766 2.445h1.067c.589 0 1.066.526 1.066 1.174v7.434c0 .648-.477 1.173-1.066 1.173h-1.067c-.589 0-1.067-.525-1.067-1.173V3.619c0-.648.478-1.174 1.067-1.174zM7.434 5.094H6.367c-.589 0-1.066.533-1.066 1.189v4.755c0 .656.477 1.188 1.066 1.188h1.067c.589 0 1.067-.532 1.067-1.188V6.283c0-.656-.478-1.189-1.067-1.189zM2.133 7.540H1.067C.478 7.540 0 8.064 0 8.711v2.344c0 .647.478 1.171 1.067 1.171h1.066c.589 0 1.067-.524 1.067-1.171V8.711c0-.647-.478-1.171-1.067-1.171z" />
+        <path transform="translate(26)" d="M8.571 2.466c2.487 0 4.879.922 6.682 2.576.136.128.353.126.486-.004l1.298-1.263a.35.350 0 0 0-.003-.494c-4.731-4.375-12.195-4.375-16.926 0a.35.350 0 0 0-.003.494l1.298 1.263c.133.130.350.132.486.004 1.803-1.654 4.195-2.576 6.682-2.576zM8.568 6.687c1.357 0 2.666.511 3.672 1.435.136.131.350.129.483-.006l1.288-1.319a.37.370 0 0 0-.006-.520c-3.063-2.891-7.808-2.891-10.872 0a.37.370 0 0 0-.005.520l1.287 1.319c.133.135.347.137.483.006 1.006-.923 2.313-1.435 3.670-1.435zM11.092 9.480a.38.380 0 0 1-.102.281l-2.177 2.455a.32.320 0 0 1-.483 0L6.153 9.761a.38.380 0 0 1 .011-.557c1.388-1.310 3.428-1.310 4.816 0 .070.071.110.171.112.276z" />
+        <rect x="50.500" y="-0.100" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity="0.350" />
+        <path d="M76 4.181v4.076c.805-.345 1.328-1.148 1.328-2.038S76.805 4.526 76 4.181z" opacity="0.400" />
+        <rect x="52" y="1.400" width="21" height="9" rx="2.500" />
+      </g>
+      <rect x="146" y="943" width="148" height="5" rx="2.500" />
+    </svg>
+  </div>
+  <img src="/iphone-18-pro-max.svg" alt="" width="479" height="986" draggable="false" />
+</div>
+
+<style>
+  .iphone {
+    position: relative;
+    aspect-ratio: 478.870 / 986.400;
+    --pay: 13s 2.4s; /* how long a payment takes from start to start, and when the first one starts */
+  }
+  .screen {
+    position: absolute;
+    inset: 1.541% 4.058%;
+    overflow: hidden;
+    content-visibility: auto; /* nothing moves while the phone is off the screen */
+    border-radius: 12.500% / 5.753%;
+    corner-shape: round; /* the frame covers its corners */
+    background: var(--m-soft);
+  }
+  .screen > :global(*) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .on-top {
+    color: var(--m-ink);
+    fill: currentColor;
+    font-family: var(--phone);
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>
