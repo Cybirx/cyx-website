@@ -72,7 +72,7 @@ const { t, link } = useLang(Astro.currentLocale);
     let queued = false;
     function draw() {
       queued = false;
-      const vh = view.offsetHeight;
+      const vh = (stage.offsetHeight - view.offsetHeight) / 0.75; // as in .moving below
       const start = stage.getBoundingClientRect().top + window.scrollY;
       // 0 at the top of the page, 1 shortly after the floor is pinned.
       const t = clamp(window.scrollY / (start + vh * 0.55));
@@ -166,7 +166,8 @@ const { t, link } = useLang(Astro.currentLocale);
   /* --u is one floor unit; the floor is 1240 units wide on desktop, 380 on phones. */
   .stage {
     --u: min(1px, calc((100vw - 2 * var(--gutter)) / 1240), calc((100svh - 130px) / 640));
-    padding-block: 72px;
+    --half: calc(305 * var(--u));
+    padding-block: 72px 40px;
   }
   .view {
     display: grid;
@@ -292,17 +293,19 @@ const { t, link } = useLang(Astro.currentLocale);
     }
   }
 
+  /* The view ends just under the floor once it lies flat, and stays for 75% of the screen's height. */
   .moving {
-    height: 175svh;
+    --view: min(100svh, max(50svh + 34px, var(--half) + 84px) + var(--half) + 24px);
+    height: calc(75svh + var(--view));
     padding-block: 0;
   }
   .moving .view {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: var(--view);
     align-items: start;
     perspective: 1880px;
-    perspective-origin: 50% 30%;
+    perspective-origin: 50% 30svh;
   }
   .moving .floor {
     transform: translateY(var(--y, 0)) rotateX(var(--tilt, 56deg));
@@ -329,6 +332,7 @@ const { t, link } = useLang(Astro.currentLocale);
     }
     .stage {
       --u: min(calc((100vw - 2 * var(--gutter)) / 380), calc((100svh - 110px) / 640));
+      --half: calc(320 * var(--u));
     }
     .floor {
       width: calc(380 * var(--u));

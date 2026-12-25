@@ -102,7 +102,6 @@ const en = {
       amount: "SAR 2,830",
       card: "Card ending 4242",
       change: "Change",
-      pay: "Pay SAR 2,830",
     },
     dash: {
       name: "Travel desk",

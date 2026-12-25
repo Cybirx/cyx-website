@@ -102,7 +102,6 @@ const ar: Content = {
       amount: "2,830 ر.س",
       card: "بطاقة تنتهي بـ 4242",
       change: "تغيير",
-      pay: "ادفع 2,830 ر.س",
     },
     dash: {
       name: "مكتب السفر",

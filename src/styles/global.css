@@ -63,7 +63,7 @@
 
   --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 48px);
-  --section: clamp(88px, 11vw, 160px);
+  --section: clamp(48px, 5.6vw, 84px);
 
   /* Shadows follow height above the floor, as in the film: offset 4 + .36z, blur 7 + .5z. */
   --shadow: 26 33 51;

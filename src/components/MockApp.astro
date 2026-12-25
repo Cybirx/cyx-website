@@ -1,7 +1,7 @@
 ---
 // The sample travel app. The trip on the screen is booking 1042 in the code and in the dashboard.
 import Icon from "./MockIcon.astro";
-import { plane, star } from "./icons";
+import { applePay, plane, star } from "./icons";
 import { useLang } from "../i18n";
 const { t, rtl } = useLang(Astro.currentLocale);
 const m = t.mock.app;
@@ -97,9 +97,23 @@ const { id = "app" } = Astro.props; // for its gradients, as a page can hold two
     <rect x="16" y="336.500" width="17" height="12" rx="3" fill="var(--m-ink)" /><rect x="16" y="339.500" width="17" height="2.400" fill="var(--m-mute)" />
     <text transform={at(38.500, 345.300)} font-size="7.800" font-weight="500" fill="var(--m-ink)">{m.card}</text>
     <text transform={at(174, 345.300)} font-size="7.600" font-weight="500" fill="var(--violet-text)" text-anchor="end">{m.change}</text>
-    <rect x="13" y="355" width="164" height="26" rx="13" fill="var(--violet)" />
-    <Icon name="lock" x={rtl ? 58 : 54} y={363} size={9.500} colour="#fff" />
-    <text transform={at(100, 371.200)} font-size="9.400" font-weight="600" fill="#fff" text-anchor="middle">{m.pay}</text>
+    <rect class="apple-pay" x="13" y="355" width="164" height="26" rx="13" />
+    <path class="apple-pay-mark" d={applePay} transform={`${at(95, 368)} scale(2.550) translate(-11.980 -12.200)`} />
     <rect x="66" y="387" width="58" height="3" rx="1.500" fill="var(--m-ink)" />
   </g>
 </svg>
+<style>
+  /* Apple's own two versions of the button: black on a light screen, white on a dark one. */
+  .apple-pay {
+    fill: #000;
+  }
+  .apple-pay-mark {
+    fill: #fff;
+  }
+  :global([data-theme="dark"]) .apple-pay {
+    fill: #fff;
+  }
+  :global([data-theme="dark"]) .apple-pay-mark {
+    fill: #000;
+  }
+</style>
