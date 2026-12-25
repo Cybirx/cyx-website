@@ -27,6 +27,7 @@
   --violet-soft: #f1eafe;
   --band: #04070c;
   --closing: #e6dcfd;
+  --closing-light: #c0a2fb;
   --closing-tail: #716a86;
   --error: #c22b3a;
 
@@ -34,6 +35,11 @@
   --btn-hover: #5a1fd0;
   --btn-text: #fff;
   --mark: #000;
+
+  /* The light behind the ribbed glass (src/glass.ts). These have to be written as #rrggbb. */
+  --glass-light: #cfbcfb;
+  --glass-deep: #9a6cf6;
+  --glass-shade: -0.05;
 
   /* Sample screens */
   --m-paper: #fff;
@@ -84,6 +90,7 @@
   --violet-soft: #2a1f4d;
   --band: #171b26;
   --closing: #171b26;
+  --closing-light: #3f2690;
   --closing-tail: #a9a9b3;
   --error: #ff8a94;
 
@@ -91,6 +98,10 @@
   --btn-hover: #7030ef;
   --btn-text: #fff;
   --mark: #fff;
+
+  --glass-light: #3a2286;
+  --glass-deep: #7d45f0;
+  --glass-shade: 0.07;
 
   --m-paper: #171b26;
   --m-soft: #10141d;

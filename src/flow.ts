@@ -2,7 +2,7 @@
 // A small WebGL program draws them at a quarter of the size, because they are too soft to show the difference.
 // Where WebGL is missing, the still colours in Library.astro are shown instead.
 
-const vertex = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
+import { shader } from "./shader";
 
 const fragment = `
 precision highp float;
@@ -27,10 +27,10 @@ void main() {
   q += 0.13 * sin(q.yx * 2.6 + time * vec2(0.53, 0.41));
   q += 0.07 * sin(q.yx * 5.3 + time * vec2(-0.37, 0.47) + 1.7);
 
-  float a = near(q, vec2(wide * (0.20 + 0.20 * sin(time * 0.43)), 0.30 + 0.34 * cos(time * 0.37)));
-  float b = near(q, vec2(wide * (0.78 + 0.22 * cos(time * 0.33 + 1.0)), 0.12 + 0.30 * sin(time * 0.47)));
-  float c = near(q, vec2(wide * (0.30 + 0.28 * sin(time * 0.31 + 2.0)), 0.92 + 0.26 * cos(time * 0.41 + 0.5)));
-  float d = near(q, vec2(wide * (0.88 + 0.20 * cos(time * 0.37 + 4.0)), 0.86 + 0.30 * sin(time * 0.35 + 3.0)));
+  float a = near(q, vec2(wide * (0.22 + 0.26 * sin(time * 0.43)), 0.34 + 0.44 * cos(time * 0.37)));
+  float b = near(q, vec2(wide * (0.76 + 0.26 * cos(time * 0.33 + 1.0)), 0.16 + 0.40 * sin(time * 0.47)));
+  float c = near(q, vec2(wide * (0.34 + 0.36 * sin(time * 0.39 + 2.0)), 0.86 + 0.34 * cos(time * 0.45 + 0.5)));
+  float d = near(q, vec2(wide * (0.84 + 0.26 * cos(time * 0.41 + 4.0)), 0.82 + 0.38 * sin(time * 0.39 + 3.0)));
   vec2 s = (q - vec2(spot.x * wide, spot.y)) / min(1.0, wide * 1.6); // smaller on a tall, narrow section
   float glow = 0.82 * exp(-dot(s, s) * (8.0 + 2.0 * sin(time * 0.6)));
   float all = a + b + c + d;
@@ -66,28 +66,14 @@ const lab = (hex: string) => {
   ];
 };
 
+const speed = 3.2; // how fast they drift
 const change = 1300; // how long new colours take to come in, in milliseconds
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 export function flow(canvas: HTMLCanvasElement, first: readonly string[], time = 0) {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
-  if (!gl) return;
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, "at");
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const place = (name: string) => gl.getUniformLocation(program, name);
+  const made = shader(canvas, fragment);
+  if (!made) return;
+  const { gl, place } = made;
   const [size, spot, clock, done, side, before, after] = ["size", "spot", "time", "done", "side", "before", "after"].map(place);
 
   type Change = { to: number[]; side: [number, number] };
@@ -122,7 +108,7 @@ export function flow(canvas: HTMLCanvasElement, first: readonly string[], time =
     if (waiting && since >= change) begin(waiting);
     // While the colours change, they also move faster.
     const rush = since < change ? Math.sin((since / change) * Math.PI) ** 2 : 0;
-    time += (passed / 1000) * (1 + 5 * rush);
+    time += (passed / 1000) * (speed + 4 * rush);
     draw();
     frame = requestAnimationFrame(tick);
   };

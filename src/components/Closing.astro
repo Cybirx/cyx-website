@@ -6,6 +6,7 @@ const { t, link } = useLang(Astro.currentLocale);
 ---
 <section class="wrap" aria-labelledby="closing-title">
   <div class="card" data-layer="footer-title">
+    <div class="backdrop" aria-hidden="true"><canvas></canvas></div>
     <h2 id="closing-title">{t.closing.title} <span class="tail">{t.closing.tail}</span></h2>
     <p>{t.closing.text}</p>
     <div class="actions">
@@ -16,12 +17,29 @@ const { t, link } = useLang(Astro.currentLocale);
   </div>
 </section>
 
+<script>
+  import { glass } from "../glass";
+
+  const card = document.querySelector(".card:has(> .backdrop)")!;
+  const [title, actions, mark] = ["h2", ".actions", ".mark"].map((part) => card.querySelector(part)!);
+  glass(card.querySelector("canvas")!, [title, actions], (_, box) => {
+    // The ribs run round the X of the card.
+    const x = mark.getBoundingClientRect();
+    return {
+      centre: [x.left + x.width / 2 - box.left, x.top + x.height / 2 - box.top],
+      rib: x.height / 6,
+      reach: Math.max(x.width * 0.72, 190),
+    };
+  });
+</script>
+
 <style>
   section {
     padding-block: calc(var(--section) / 2);
   }
   .card {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
     border-radius: 24px;
@@ -32,6 +50,22 @@ const { t, link } = useLang(Astro.currentLocale);
     /* One step lighter than the card, so the second button stands out from it. */
     --paper: #2a3040;
     --line: #434b60;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .backdrop canvas {
+    --glass-base: var(--closing);
+    --glass-light: var(--closing-light);
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .backdrop canvas.lit {
+    opacity: 1;
   }
   h2 {
     font-size: clamp(2.5rem, 6vw, 4.75rem);

@@ -12,13 +12,13 @@ const l = t.library;
 const logos = import.meta.glob<{ default: AstroComponentFactory }>("../logos/*.svg", { eager: true });
 
 // One rule per app: everything that belongs to the chosen app gets --shown: 1.
-const chosen = apps
-  .map(({ id, colours, on }) => {
-    const when = `.library:has([value="${id}"]:checked)`;
-    const names = colours.map((colour, i) => `--c${i + 1}:${colour}`).join(";");
-    return `${when}{${names};--on:${on}}${when} [data-app="${id}"]{--shown:1;--away:none;visibility:visible}`;
-  })
-  .join("");
+const show = (when: string, { id, colours, on }: (typeof apps)[number]) => {
+  const names = colours.map((colour, i) => `--c${i + 1}:${colour}`).join(";");
+  return `${when}{${names};--on:${on}}${when} [data-app="${id}"]{--shown:1;--away:none;visibility:visible}`;
+};
+const chosen =
+  apps.map((app) => show(`.library:has([value="${app.id}"]:checked)`, app)).join("") +
+  `@supports not selector(:has(*)){${show(".library", apps[0])}}`;
 
 // The clock around the chosen icon starts at the top, in the middle.
 const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500a19 19 0 0 1-19-19V20.500a19 19 0 0 1 19-19Z";
@@ -109,7 +109,6 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
     time = Number(sessionStorage.getItem("library-colours")) || time;
   } catch {}
   const colours = flow(canvas, all[now].colours, time);
-  canvas.addEventListener("webglcontextlost", () => (canvas.hidden = true));
   addEventListener("pagehide", () => {
     try {
       if (colours) sessionStorage.setItem("library-colours", String(colours.time));
@@ -498,19 +497,6 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
 
   /* Browsers that cannot follow the choice show the first app. */
   @supports not selector(:has(*)) {
-    .library {
-      --c1: #fa8d10;
-      --c2: #ffb636;
-      --c3: #f8602c;
-      --c4: #f27fa9;
-      --c5: #ffe0a3;
-      --on: #04070c;
-    }
-    [data-app="rodi"] {
-      --shown: 1;
-      --away: none;
-      visibility: visible;
-    }
     .choose {
       display: none;
     }

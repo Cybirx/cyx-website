@@ -38,9 +38,9 @@ export const formatPrice = (n: number) => `$${n.toLocaleString("en-US")}`;
  * The logo beside the phones is src/logos/<id>.svg.
  */
 export const apps = [
-  { id: "rodi", icon: "/clients/rodi.svg", colours: ["#fa8d10", "#ffb636", "#f8602c", "#f27fa9", "#ffe0a3"], on: "#04070c", pages: ["rodi-home", "rodi-profile", "rodi-explore"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
-  { id: "roxcab", icon: "/clients/roxcab.svg", colours: ["#1fb553", "#63d45c", "#0b9671", "#a6e24c", "#dcfbd0"], on: "#04070c", pages: ["roxcab-review", "roxcab-ride", "roxcab-history"] },
-  { id: "business", icon: "/clients/rodi-business.svg", colours: ["#0a0a0a", "#1b2230", "#3a4a63", "#14161b", "#8ea6c9"], on: "#ffffff", pages: ["rodi-business-work", "rodi-business-home", "rodi-business-services"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
+  { id: "roxcab", icon: "/clients/roxcab.svg", colours: ["#1fb553", "#6ad455", "#0b9671", "#b0e64b", "#dcfbd0"], on: "#04070c", pages: ["roxcab-review", "roxcab-ride", "roxcab-history"] },
   { id: "driver", icon: "/clients/roxdriver.svg", colours: ["#c62c57", "#7d1240", "#2b4acb", "#5b1c6e", "#ff8aa5"], on: "#ffffff", pages: ["roxdriver-offer", "roxdriver-earnings", "roxdriver-wallet"] },
-  { id: "bzaar", icon: "/clients/bzaar.svg", colours: ["#005c4e", "#003f37", "#0a735a", "#2a6e3a", "#4fbd97"], on: "#ffffff", pages: ["bzaar-home", "bzaar-product", "bzaar-categories"] },
+  { id: "rodi", icon: "/clients/rodi.svg", colours: ["#fa8d10", "#ffb636", "#f8602c", "#f27fa9", "#ffe0a3"], on: "#04070c", pages: ["rodi-home", "rodi-profile", "rodi-explore"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodi" },
+  { id: "business", icon: "/clients/rodi-business.svg", colours: ["#0a0a0a", "#1b2230", "#3a4a63", "#14161b", "#8ea6c9"], on: "#ffffff", pages: ["rodi-business-work", "rodi-business-home", "rodi-business-services"], store: "https://play.google.com/store/apps/details?id=com.cybirx.rodibarber" },
+  { id: "bzaar", icon: "/clients/bzaar.svg", colours: ["#005c4e", "#003f37", "#0a735a", "#2a6e3a", "#369878"], on: "#ffffff", pages: ["bzaar-home", "bzaar-product", "bzaar-categories"] },
 ] as const;

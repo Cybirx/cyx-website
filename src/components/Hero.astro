@@ -6,6 +6,8 @@ import Mark from "./Mark.astro";
 import { useLang } from "../i18n";
 const { t, link } = useLang(Astro.currentLocale);
 ---
+<div class="scene">
+<div class="backdrop" aria-hidden="true"><canvas></canvas></div>
 <section class="hero wrap" data-layer="hero">
   <h1>{t.hero.title} <span class="tail">{t.hero.tail}</span></h1>
   <div class="row">
@@ -47,6 +49,20 @@ const { t, link } = useLang(Astro.currentLocale);
   </div>
 </section>
 
+</div>
+
+<script>
+  import { glass } from "../glass";
+
+  const [canvas, ...all] = [".backdrop canvas", "h1", ".hero p", ".title p"].map((part) => document.querySelector(`.scene ${part}`)!);
+  glass(canvas as HTMLCanvasElement, all, (words, box) => {
+    // On a wide screen the X is in the empty place beside the title. On a phone it is behind the app.
+    if (box.width <= 900) return { centre: [box.width / 2, box.height * 0.68], rib: 40, reach: 220 };
+    const side = document.dir === "rtl" ? words.left / 2 : (words.right + box.width) / 2;
+    return { centre: [side, words.top + (words.bottom - words.top) * 0.45], rib: 58, reach: 300 };
+  });
+</script>
+
 <!-- Inline, so that the floor has its full height before the page is first painted. -->
 <script is:inline>
   (() => {
@@ -62,7 +78,7 @@ const { t, link } = useLang(Astro.currentLocale);
     function draw() {
       queued = false;
       const vh = view.offsetHeight;
-      const start = stage.offsetTop;
+      const start = stage.getBoundingClientRect().top + window.scrollY;
       // 0 at the top of the page, 1 shortly after the floor is pinned.
       const t = clamp(window.scrollY / (start + vh * 0.55));
       const ease = t * t * (3 - 2 * t);
@@ -94,6 +110,28 @@ const { t, link } = useLang(Astro.currentLocale);
 </script>
 
 <style>
+  .scene {
+    position: relative;
+  }
+  /* Behind everything, and still while the page scrolls over it, until the floor scrolls away. */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .backdrop canvas {
+    --glass-base: var(--floor);
+    position: sticky;
+    top: 76px;
+    display: block;
+    width: 100%;
+    height: calc(100svh - 76px);
+    opacity: 0;
+    mask-image: linear-gradient(transparent, #000 130px, #000 55%, transparent 96%);
+  }
+  .backdrop canvas.lit {
+    opacity: 1;
+  }
   .hero {
     padding-block: clamp(32px, 5.5vh, 64px) 0;
   }
