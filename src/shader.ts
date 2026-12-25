@@ -1,11 +1,12 @@
 // The part that the two moving backgrounds share: a small WebGL program that fills its canvas.
 
+const whole = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
+
 /** Undefined where WebGL is missing. "place" gives the address of a uniform. */
-export function shader(canvas: HTMLCanvasElement, fragment: string) {
+export function shader(canvas: HTMLCanvasElement, fragment: string, vertex = whole) {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return;
   const program = gl.createProgram();
-  const vertex = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const part = gl.createShader(type)!;
     gl.shaderSource(part, source);
