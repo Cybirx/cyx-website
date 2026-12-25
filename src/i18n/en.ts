@@ -41,6 +41,7 @@ const en = {
   floor: {
     title: "Built as one system",
     text: "Sample screens from a travel booking app.",
+    layers: ["Interface", "Services", "Data", "Servers"],
     code: { name: "Source code", text: "Written for your project, and yours to keep." },
     app: { name: "Mobile app", text: "What your customers use." },
     dash: { name: "Dashboard", text: "Where your team runs the business." },

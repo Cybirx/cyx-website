@@ -7,7 +7,7 @@ import { useLang } from "../i18n";
 const { t, link } = useLang(Astro.currentLocale);
 ---
 <div class="scene" data-option="a">
-<div class="backdrop" aria-hidden="true"><canvas class="a"></canvas><canvas class="b"></canvas><canvas class="c"></canvas></div>
+<div class="backdrop" aria-hidden="true"><canvas class="a"></canvas><canvas class="b" data-layers={JSON.stringify(t.floor.layers)}></canvas><canvas class="c"></canvas></div>
 <section class="hero wrap" data-layer="hero">
   <h1>{t.hero.title} <span class="tail">{t.hero.tail}</span></h1>
   <div class="row">
@@ -52,17 +52,17 @@ const { t, link } = useLang(Astro.currentLocale);
 </div>
 
 <script>
-  import { floor } from "../options/floor";
-  import { points } from "../options/points";
-  import { silk } from "../options/silk";
+  import { letters } from "../options/letters";
+  import { blueprint } from "../options/blueprint";
+  import { live } from "../options/live";
 
   const scene = document.querySelector<HTMLElement>(".scene")!;
   const wanted = location.hash.match(/option-([abc])/)?.[1];
   if (wanted) scene.dataset.option = wanted;
   const [a, b, c] = scene.querySelectorAll("canvas");
-  floor(a, scene);
-  points(b, scene);
-  silk(c, scene);
+  letters(a, scene);
+  blueprint(b, scene);
+  live(c, scene);
 </script>
 
 <!-- Inline, so that the floor has its full height before the page is first painted. -->
@@ -122,14 +122,13 @@ const { t, link } = useLang(Astro.currentLocale);
     z-index: -1;
   }
   .backdrop canvas {
-    --glass-base: var(--floor);
     position: sticky;
     top: 76px;
     display: block;
     width: 100%;
     height: calc(100svh - 76px);
     opacity: 0;
-    mask-image: linear-gradient(transparent, #000 130px, #000 55%, transparent 96%);
+    mask-image: linear-gradient(transparent, #000 28px, #000 60%, transparent 97%);
   }
   .backdrop canvas.lit {
     opacity: 1;
@@ -139,33 +138,24 @@ const { t, link } = useLang(Astro.currentLocale);
   .scene:not([data-option="c"]) .c {
     display: none;
   }
-  .a {
-    --glass-light: #d9cdf9;
-    --glass-deep: #7030ef;
+  /* The colours of the code: a colour and its strength. */
+  .backdrop {
+    --code-plain: #474b57 0.62;
+    --code-key: #7030ef 0.95;
+    --code-text: #a583f7 0.95;
+    --code-note: #6b6f7b 0.42;
+    --code-name: #3d3f4c 0.85;
+    --plan-line: #b9a6ee;
+    --plan-deep: #7030ef;
   }
-  .b {
-    --glass-light: #b79bfa;
-    --glass-deep: #3d12a8;
-  }
-  .c {
-    --glass-light: #e4d9ff;
-    --glass-deep: #7c45f3;
-    --glass-cool: #5b7bff;
-    --glass-warm: #ff9fd0;
-  }
-  :global([data-theme="dark"]) .a {
-    --glass-light: #2c2150;
-    --glass-deep: #a07bff;
-  }
-  :global([data-theme="dark"]) .b {
-    --glass-light: #6a3df0;
-    --glass-deep: #efe7ff;
-  }
-  :global([data-theme="dark"]) .c {
-    --glass-light: #24145c;
-    --glass-deep: #6d35ec;
-    --glass-cool: #2f55e8;
-    --glass-warm: #c0509c;
+  :global([data-theme="dark"]) .backdrop {
+    --code-plain: #c3c7d2 0.55;
+    --code-key: #a07bff 1;
+    --code-text: #6a45d8 1;
+    --code-note: #9ba1af 0.38;
+    --code-name: #e6e0fb 0.82;
+    --plan-line: #5d4b9c;
+    --plan-deep: #a07bff;
   }
   .hero {
     padding-block: clamp(32px, 5.5vh, 64px) 0;

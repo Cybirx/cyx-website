@@ -19,8 +19,10 @@ export function shader(canvas: HTMLCanvasElement, fragment: string, vertex = who
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const at = gl.getAttribLocation(program, "at");
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  if (at >= 0) {
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  }
   canvas.addEventListener("webglcontextlost", () => (canvas.hidden = true));
   return { gl, place: (name: string) => gl.getUniformLocation(program, name) };
 }
