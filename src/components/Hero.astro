@@ -6,8 +6,8 @@ import Mark from "./Mark.astro";
 import { useLang } from "../i18n";
 const { t, link } = useLang(Astro.currentLocale);
 ---
-<div class="scene" data-option="a">
-<div class="backdrop" aria-hidden="true"><canvas class="a"></canvas><canvas class="b" data-layers={JSON.stringify(t.floor.layers)}></canvas><canvas class="c"></canvas></div>
+<div class="scene">
+<div class="backdrop" aria-hidden="true"><canvas data-words={JSON.stringify(t.blueprint)}></canvas></div>
 <section class="hero wrap" data-layer="hero">
   <h1>{t.hero.title} <span class="tail">{t.hero.tail}</span></h1>
   <div class="row">
@@ -52,17 +52,10 @@ const { t, link } = useLang(Astro.currentLocale);
 </div>
 
 <script>
-  import { letters } from "../options/letters";
-  import { blueprint } from "../options/blueprint";
-  import { live } from "../options/live";
+  import { blueprint } from "../blueprint";
 
-  const scene = document.querySelector<HTMLElement>(".scene")!;
-  const wanted = location.hash.match(/option-([abc])/)?.[1];
-  if (wanted) scene.dataset.option = wanted;
-  const [a, b, c] = scene.querySelectorAll("canvas");
-  letters(a, scene);
-  blueprint(b, scene);
-  live(c, scene);
+  const scene = document.querySelector(".scene")!;
+  blueprint(scene.querySelector("canvas")!, scene);
 </script>
 
 <!-- Inline, so that the floor has its full height before the page is first painted. -->
@@ -128,32 +121,16 @@ const { t, link } = useLang(Astro.currentLocale);
     width: 100%;
     height: calc(100svh - 76px);
     opacity: 0;
-    mask-image: linear-gradient(transparent, #000 28px, #000 60%, transparent 97%);
+    mask-image: linear-gradient(transparent, #000 28px, #000 88%, transparent);
   }
   .backdrop canvas.lit {
     opacity: 1;
   }
-  .scene:not([data-option="a"]) .a,
-  .scene:not([data-option="b"]) .b,
-  .scene:not([data-option="c"]) .c {
-    display: none;
-  }
-  /* The colours of the code: a colour and its strength. */
   .backdrop {
-    --code-plain: #474b57 0.62;
-    --code-key: #7030ef 0.95;
-    --code-text: #a583f7 0.95;
-    --code-note: #6b6f7b 0.42;
-    --code-name: #3d3f4c 0.85;
     --plan-line: #b9a6ee;
     --plan-deep: #7030ef;
   }
   :global([data-theme="dark"]) .backdrop {
-    --code-plain: #c3c7d2 0.55;
-    --code-key: #a07bff 1;
-    --code-text: #6a45d8 1;
-    --code-note: #9ba1af 0.38;
-    --code-name: #e6e0fb 0.82;
     --plan-line: #5d4b9c;
     --plan-deep: #a07bff;
   }
@@ -170,11 +147,9 @@ const { t, link } = useLang(Astro.currentLocale);
     padding-bottom: 0.08em;
   }
   .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 26px 48px;
+    display: grid;
+    justify-items: start;
+    gap: 26px;
     margin-top: 24px;
   }
   .hero p {
@@ -348,6 +323,10 @@ const { t, link } = useLang(Astro.currentLocale);
   }
 
   @media (max-width: 760px) {
+    /* The space for the drawing. */
+    .hero {
+      padding-bottom: 320px;
+    }
     .stage {
       --u: min(calc((100vw - 2 * var(--gutter)) / 380), calc((100svh - 110px) / 640));
     }

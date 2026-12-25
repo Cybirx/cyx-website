@@ -20,7 +20,7 @@ const more = t.services.slice(3);
       const Picture = pictures[i];
       return (
         <li data-layer="card">
-          <div class={`picture ${s.id}`}><div class="screen"><Picture /></div></div>
+          <div class={`picture ${s.id}`}><div class="screen"><Picture id="service" /></div></div>
           <h3><a href={link(`/services/#${s.id}`)}>{s.name}</a></h3>
           <p>{s.short}</p>
         </li>
@@ -70,7 +70,7 @@ const more = t.services.slice(3);
     padding-inline: 26px;
   }
   .picture {
-    height: 236px;
+    height: 272px;
     margin-bottom: 24px;
     overflow: hidden;
     background: var(--picture);
@@ -87,9 +87,9 @@ const more = t.services.slice(3);
     background: var(--picture-violet);
   }
   .mobile-apps .screen {
-    width: 196px;
+    width: 238px;
     margin-inline: auto;
-    border-radius: 31px;
+    border-radius: 38px;
   }
   h3 a {
     text-decoration: none;

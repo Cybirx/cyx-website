@@ -1,39 +1,83 @@
 ---
-// Sample company website. Drawn as SVG so it stays sharp at every size.
+// The sample travel website. Drawn as SVG so it stays sharp at every size.
+import Icon from "./MockIcon.astro";
+import { plane, star, type icons } from "./icons";
 import { useLang } from "../i18n";
 const { t, rtl } = useLang(Astro.currentLocale);
 const m = t.mock.site;
 // In Arabic the drawing is mirrored and each piece of text is turned back the right way.
 const at = (x: number, y: number) => `translate(${x} ${y})${rtl ? " scale(-1 1)" : ""}`;
+const fields: (keyof typeof icons)[] = ["pin", "pin", "calendar", "people"];
+const stops = [24, 114, 196, 304, 392];
+const menu = [150, 192, 232, 270];
 ---
 <svg viewBox="0 0 500 350" aria-hidden="true" direction={rtl ? "rtl" : "ltr"}>
+  <defs>
+    <linearGradient id="site-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2a1069" /><stop offset="0.550" stop-color="#7a43ea" /><stop offset="1" stop-color="#f2a6bd" /></linearGradient>
+    <linearGradient id="site-dubai" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d5bf0" /><stop offset="1" stop-color="#ffc6a6" /></linearGradient>
+    <linearGradient id="site-cairo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7b267" /><stop offset="1" stop-color="#ffe3b8" /></linearGradient>
+    <linearGradient id="site-istanbul" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b8def" /><stop offset="1" stop-color="#f6cfe0" /></linearGradient>
+    <clipPath id="site-hero"><rect x="12" y="55" width="476" height="150" rx="12" /></clipPath>
+    {[0, 1, 2].map((i) => <clipPath id={`site-card-${i}`}><path d={`M${14 + i * 160} 268v-22a9 9 0 0 1 9-9h134a9 9 0 0 1 9 9v58h-152z`} /></clipPath>)}
+  </defs>
   <g transform={rtl ? "translate(500) scale(-1 1)" : undefined}>
     <rect width="500" height="350" fill="var(--m-paper)" />
-    <text transform={at(24, 34)} font-size="14" font-weight="600" fill="var(--m-ink)">{m.name}</text>
-    {m.menu.map((name, i) => <text transform={at([214, 274, 322][i], 33)} font-size="11" fill="var(--m-text)">{name}</text>)}
-    <rect x="394" y="17" width="84" height="25" rx="8" fill="var(--m-ink)" />
-    <text transform={at(436, 33.5)} font-size="11" font-weight="500" fill="var(--m-on-ink)" text-anchor="middle">{m.book}</text>
-    <rect x="14" y="56" width="472" height="172" rx="14" fill="var(--m-soft)" />
-    {m.title.map((line, i) => <text transform={at(38, 110 + i * 31)} font-size="27" font-weight="500" letter-spacing={rtl ? 0 : -1} fill="var(--m-ink)">{line}</text>)}
-    <rect x="38" y="164" width="96" height="32" rx="9" fill="var(--violet)" />
-    <text transform={at(86, 184)} font-size="11.5" font-weight="500" fill="#fff" text-anchor="middle">{m.book}</text>
-    <!-- boarding pass -->
-    <rect x="276" y="78" width="186" height="128" rx="14" fill="var(--m-paper)" />
-    <text transform={at(294, 113)} font-size="21" font-weight="600" fill="var(--m-ink)">RUH</text>
-    <text transform={at(444, 113)} font-size="21" font-weight="600" fill="var(--m-ink)" text-anchor="end">DXB</text>
-    <path d="M345 106h46" stroke="var(--m-hi-line)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" />
-    <path transform="translate(382 94.500) rotate(90)" d="M21 15.500v-2l-8-5V3.300a1.500 1.500 0 0 0-3 0v5.200l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5z" fill="var(--violet)" />
-    <text transform={at(294, 131)} font-size="11" fill="var(--m-text)">09:40</text>
-    <text transform={at(444, 131)} font-size="11" fill="var(--m-text)" text-anchor="end">12:30</text>
-    <path d="M276 150h186" stroke="var(--m-line)" stroke-width="1.500" stroke-dasharray="4 5" />
-    <circle cx="276" cy="150" r="8" fill="var(--m-soft)" /><circle cx="462" cy="150" r="8" fill="var(--m-soft)" />
-    <path d="M296 171v18m6-18v18m4-18v18m8-18v18m5-18v18m7-18v18m4-18v18m9-18v18m4-18v18m7-18v18m6-18v18m4-18v18m8-18v18m5-18v18m7-18v18m4-18v18m9-18v18m4-18v18m7-18v18m6-18v18m4-18v18m8-18v18m6-18v18" stroke="var(--m-ink)" stroke-width="2" />
-    {m.cards.map((name, i) => (
-      <g transform={`translate(${14 + i * 161} 240)`}>
-        <rect width="150" height="96" rx="12" fill="var(--m-soft)" />
-        <text transform={at(14, 28)} font-size="12" font-weight="500" fill="var(--m-ink)">{name}</text>
-        <path d="M14 48h112M14 62h86" stroke="var(--m-bar)" stroke-width="6" stroke-linecap="round" />
-      </g>
+    <!-- browser -->
+    <rect width="500" height="22" fill="var(--m-soft)" />
+    {[12, 21, 30].map((x) => <circle cx={x} cy="11" r="2.800" fill="var(--m-bar)" />)}
+    <rect x="150" y="4.500" width="200" height="13" rx="4.500" fill="var(--m-paper)" /><Icon name="lock" x={213} y={7.200} size={7.500} colour="var(--m-mute)" /><text transform={at(253, 13.700)} font-size="7.600" fill="var(--m-text)" text-anchor="middle" direction="ltr">{m.address}</text>
+
+    <!-- top of the page -->
+    <rect x="16" y="31" width="15" height="15" rx="4.500" fill="var(--violet)" /><path transform="translate(18 33) scale(0.460) rotate(45 12 12)" d={plane} fill="#fff" />
+    <text transform={at(36, 42)} font-size="10" font-weight="600" fill="var(--m-ink)">{m.name}</text>
+    {m.menu.map((name, i) => <text transform={at(menu[i], 41.700)} font-size="8.200" font-weight={i ? 400 : 500} fill={i ? "var(--m-text)" : "var(--m-ink)"}>{name}</text>)}
+    <rect x="420" y="30" width="66" height="17" rx="6" fill="var(--m-ink)" /><text transform={at(453, 41.500)} font-size="8.200" font-weight="500" fill="var(--m-on-ink)" text-anchor="middle">{m.signIn}</text>
+
+    <!-- opening picture -->
+    <g clip-path="url(#site-hero)">
+      <rect x="12" y="55" width="476" height="150" fill="url(#site-sky)" />
+      <circle cx="404" cy="142" r="26" fill="#ffe3cf" opacity="0.900" />
+      <path d="M250 205v-26h14v-14h12v20h10v-40l8-9 8 9v33h9v-54l5-16 5 16v45h12v-22h16v30h10v-41l9-6 9 6v37h12v-24h14v32h12v-46l7-8 7 8v40h14v-20h18v44z" fill="#4a1fa8" opacity="0.750" />
+      <path d="M270 205v-14h20v-12h14v16h16v-34l6-18 6 18v28h22v-16h18v20h20v-28h14v22h26v-14h16v18h40v14z" fill="#260c66" />
+      <path d="M282 196v3m14-13v3m0 5v3m30-28v4m0 5v4m34-3v3m44-8v3m0 5v3m26-3v3" stroke="#ffd9a8" stroke-width="1.300" />
+      <path d="M200 84q70-24 140-3" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1 4" stroke-linecap="round" opacity="0.700" /><path transform="translate(342 68) rotate(98 10 10) scale(0.800)" d={plane} fill="#fff" />
+    </g>
+    {m.title.map((line, i) => <text transform={at(28, 92 + i * 24)} font-size="22" font-weight="600" letter-spacing={rtl ? 0 : -0.7} fill="#fff">{line}</text>)}
+    <text transform={at(28, 132.500)} font-size="8.800" fill="#fff" opacity="0.880">{m.text}</text>
+
+    <!-- search -->
+    <rect x="24" y="148" width="452" height="44" rx="11" fill="var(--m-paper)" />
+    {m.search.map(([name, value], i) => (
+      <>
+        {i > 0 && <path d={`M${stops[i] + 1} 157v26`} stroke="var(--m-line)" />}
+        <Icon name={fields[i]} x={stops[i] + 9} y={164} size={11} colour="var(--violet)" />
+        <text transform={at(stops[i] + 25, 166.500)} font-size="7" fill="var(--m-mute)">{name}</text>
+        <text transform={at(stops[i] + 25, 178)} font-size="8.800" font-weight="500" fill="var(--m-ink)">{value}</text>
+      </>
     ))}
+    <rect x="398" y="155" width="70" height="30" rx="8.500" fill="var(--violet)" /><Icon name="search" x={407} y={165} size={10} colour="#fff" /><text transform={at(440, 173.200)} font-size="9" font-weight="600" fill="#fff" text-anchor="middle">{m.find}</text>
+
+    <!-- trips -->
+    <text transform={at(16, 226)} font-size="11" font-weight="600" fill="var(--m-ink)">{m.popular}</text><text transform={at(484, 226)} font-size="8" font-weight="500" fill="var(--violet-text)" text-anchor="end">{m.all}</text>
+    {m.trips.map(([city, nights, price], i) => {
+      const x = 14 + i * 160;
+      return (
+        <>
+          <rect x={x} y="237" width="152" height="103" rx="9" fill="var(--m-paper)" stroke="var(--m-line)" />
+          <g clip-path={`url(#site-card-${i})`}>
+            <rect x={x} y="237" width="152" height="67" fill={`url(#site-${["dubai", "cairo", "istanbul"][i]})`} />
+            <g transform={`translate(${x} 237)`}>
+              {i === 0 && <><circle cx="112" cy="36" r="9" fill="#fff0d6" /><path d="M0 67V50h14v-9h12v16h10V34l6-7 6 7v23h8V22l5-15 5 15v35h12V42h14v15h12V36h12v21h12V46h24v21z" fill="#3a1a8c" /></>}
+              {i === 1 && <><circle cx="34" cy="22" r="9" fill="#fff6dc" /><path d="M46 67 88 20l42 47z" fill="#c9803a" /><path d="M88 20l42 47H98z" fill="#a8622a" /><path d="M8 67l26-29 26 29z" fill="#d9954c" /><path d="M34 38l26 29H42z" fill="#b87434" /><path d="M0 62q40-7 76 0t76-2v7H0z" fill="#e9b877" /></>}
+              {i === 2 && <><path d="M0 52h152v15H0z" fill="#3f6fd1" /><path d="M34 54V40h6v-4a20 20 0 0 1 40 0v4h6v14z" fill="#25366e" /><path d="M28 54V20l2.500-7 2.500 7v34zm59 0V20l2.500-7 2.500 7v34z" fill="#25366e" /><path d="M60 16v-6" stroke="#25366e" stroke-width="1.500" /><path d="M104 54V44h40v10z" fill="#31468a" /><path d="M12 60h26m30 3h40m12-5h22" stroke="#9cc0ff" stroke-width="1.300" stroke-linecap="round" /></>}
+            </g>
+          </g>
+          <text transform={at(x + 10, 318)} font-size="9.400" font-weight="600" fill="var(--m-ink)">{city}</text>
+          <text transform={at(x + 10, 330.500)} font-size="7.600" fill="var(--m-text)">{nights}</text>
+          <path transform={`translate(${x + 122} 311) scale(0.480)`} d={star} fill="#f0a92e" /><text transform={at(x + 142, 317.800)} font-size="7.600" font-weight="500" fill="var(--m-ink)" text-anchor="end">{["4.8", "4.6", "4.7"][i]}</text>
+          <text transform={at(x + 142, 330.500)} font-size="8.400" font-weight="600" fill="var(--violet-text)" text-anchor="end">{price}</text>
+        </>
+      );
+    })}
   </g>
 </svg>

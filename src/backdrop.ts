@@ -20,15 +20,18 @@ export const pointer = { x: 0, y: 0, there: 0 };
 addEventListener("pointermove", (e) => e.pointerType === "mouse" && Object.assign(pointer, { x: e.clientX, y: e.clientY, there: 1 }), { passive: true });
 document.documentElement.addEventListener("pointerleave", () => (pointer.there = 0));
 
-// A computer that cannot keep up gets a smaller picture and, if that is not enough, a still one.
-let quality = 1;
-let pace = 16; // how long a frame takes at the moment, in milliseconds
+// A computer that cannot keep up gets fewer pictures in a second and, if that is not enough, a still one.
+const slowest = 6;
 
 /** Keeps a picture moving while it is on the screen. */
 export function moving(canvas: HTMLCanvasElement, { sharp = 2, recolour, fit, paint }: Moving) {
   let time = (Date.now() / 1000) % 3600; // by the clock, so that it carries on when the language changes
   let before = 0;
+  let last = 0;
   let frame = 0;
+  let rest = 1; // it draws once in this many frames
+  let turn = 0;
+  let pace = 16; // how long a frame takes at the moment, in milliseconds
   let seen = false;
 
   const colours = () => {
@@ -39,33 +42,33 @@ export function moving(canvas: HTMLCanvasElement, { sharp = 2, recolour, fit, pa
   const size = () => {
     if (!canvas.clientWidth) return;
     // No more than four million pixels, so that large screens stay smooth.
-    const scale = Math.min(devicePixelRatio, sharp, Math.sqrt(4e6 / (canvas.clientWidth * canvas.clientHeight))) * (quality || 1);
+    const scale = Math.min(devicePixelRatio, sharp, Math.sqrt(4e6 / (canvas.clientWidth * canvas.clientHeight)));
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
     fit(canvas.clientWidth, canvas.clientHeight, scale);
     draw();
   };
   const tick = (now: number) => {
-    const passed = Math.min(0.05, (now - (before || now)) / 1000);
+    frame = requestAnimationFrame(tick);
+    pace += (Math.min(200, now - (last || now)) - pace) * 0.05;
+    last = now;
+    if (++turn % rest) return;
+    const passed = Math.min(0.1, (now - (before || now)) / 1000);
     before = now;
-    if (passed) pace += (passed * 1000 - pace) * 0.06;
-    if (pace > 42) {
+    if (pace > 34) {
       pace = 16;
-      quality = quality > 0.4 ? quality * 0.7 : 0;
-      size();
-      if (!quality) return run();
+      if (++rest > slowest) return run();
     }
     // It holds still while the theme changes, which leaves the whole computer to that animation.
     if (!changing || !document.documentElement.matches(changing)) {
       time += passed;
       draw(passed);
     }
-    frame = requestAnimationFrame(tick);
   };
   const run = () => {
     cancelAnimationFrame(frame);
-    before = 0;
-    frame = seen && quality && !still.matches ? requestAnimationFrame(tick) : 0;
+    before = last = 0;
+    frame = seen && rest <= slowest && !still.matches ? requestAnimationFrame(tick) : 0;
   };
 
   canvas.classList.add("lit");
@@ -84,24 +87,6 @@ export function moving(canvas: HTMLCanvasElement, { sharp = 2, recolour, fit, pa
   }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }
 
-/** Measures the words from "title" to "last". The answer is counted from the corner of the canvas. */
-export function measure(title: Element, last: Element) {
-  const lines = [...title.childNodes, last].map((line) => {
-    const range = document.createRange();
-    range.selectNodeContents(line);
-    return range;
-  });
-  return (box: DOMRect) => {
-    const boxes = lines.map((line) => line.getBoundingClientRect());
-    return {
-      left: Math.min(...boxes.map((line) => line.left)) - box.left,
-      top: boxes[0].top - box.top,
-      right: Math.max(...boxes.map((line) => line.right)) - box.left,
-      bottom: boxes[boxes.length - 1].bottom - box.top,
-    };
-  };
-}
-
 export interface Area {
   left: number;
   top: number;
@@ -109,30 +94,8 @@ export interface Area {
   bottom: number;
 }
 
-/** The place of an element, counted from the corner of the canvas. */
-export function place(element: Element, box: DOMRect): Area {
-  const at = element.getBoundingClientRect();
+/** The place of an element or of words, counted from the corner of the canvas. */
+export function place(what: Element | Range, box: DOMRect): Area {
+  const at = what.getBoundingClientRect();
   return { left: at.left - box.left, top: at.top - box.top, right: at.right - box.left, bottom: at.bottom - box.top };
-}
-
-/** Finds the free space of the first section: beside the headline, or under the buttons on a phone. */
-export function freeSpace(scene: Element) {
-  const words = measure(scene.querySelector("h1")!, scene.querySelector(".hero p")!);
-  const [buttons, name] = [".actions", ".title"].map((s) => scene.querySelector(s)!);
-  return (box: DOMRect) => {
-    const text = words(box);
-    const row = place(buttons, box);
-    const rising = parseFloat(getComputedStyle(buttons).translate.split(" ")[1]) || 0; // while the page opens
-    row.top -= rising;
-    row.bottom -= rising;
-    const rtl = document.dir === "rtl";
-    const room = rtl ? text.left : box.width - text.right;
-    const beside = room > 230;
-    const wide = Math.min(room - 72, 580);
-    const middle = rtl ? text.left - 48 - wide / 2 : text.right + 48 + wide / 2;
-    const free: Area = beside
-      ? { left: middle - wide / 2, right: middle + wide / 2, top: 26, bottom: row.top - 24 }
-      : { left: 20, right: box.width - 20, top: row.bottom + 12, bottom: place(name, box).top - 10 };
-    return { beside, text, free };
-  };
 }

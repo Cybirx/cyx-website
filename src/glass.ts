@@ -7,7 +7,7 @@ import { shader } from "./shader";
 const fragment = `
 precision highp float;
 uniform vec2 centre, a, b; // the middle of the X and the two lights, in CSS pixels
-uniform vec4 words, more; // left, top, right, bottom: the light is low behind these words
+uniform vec4 words; // left, top, right, bottom: the light is low behind these words
 uniform float height, scale, rib, reach, time, shade;
 uniform vec3 base, light, deep;
 
@@ -43,7 +43,7 @@ void main() {
   float at = fract((far - time * 13.0) / rib);
   float bend = (at * 2.0 - 1.0) * smoothstep(0.0, 1.6 / rib, min(at, 1.0 - at)); // no jagged edges between ribs
   vec2 push = way * bend * rib * 1.9;
-  float clear = mix(0.1, 1.0, smoothstep(0.0, reach * 0.5, away(p, words)) * smoothstep(-reach * 0.15, reach * 0.4, away(p, more)));
+  float clear = mix(0.1, 1.0, smoothstep(0.0, reach * 0.5, away(p, words)));
   vec3 colour = vec3(seen(p + push * 1.12, clear).r, seen(p + push, clear).g, seen(p + push * 0.88, clear).b);
   float lit = clamp(distance(colour, base) * 3.0, 0.0, 1.0);
   float line = pow(at, 9.0) - pow(1.0 - at, 14.0);
@@ -77,17 +77,17 @@ const changing = CSS.supports("selector(:active-view-transition)") && ":active-v
 let quality = 1;
 let pace = 16; // how long a frame takes at the moment, in milliseconds
 
-/** The light is low behind the words from "title" to "last", and behind "more". */
+/** The light is low behind the words from "title" to "last". */
 export function glass(
   canvas: HTMLCanvasElement,
-  [title, last, more]: Element[],
+  [title, last]: Element[],
   look: (words: Words, box: DOMRect) => Glass,
 ) {
   const made = shader(canvas, fragment);
   if (!made) return;
   const { gl, place } = made;
   const at = Object.fromEntries(
-    ["centre", "a", "b", "words", "more", "height", "scale", "rib", "reach", "time", "shade", "base", "light", "deep"].map((name) => [name, place(name)]),
+    ["centre", "a", "b", "words", "height", "scale", "rib", "reach", "time", "shade", "base", "light", "deep"].map((name) => [name, place(name)]),
   );
   canvas.classList.add("lit");
   const lines = [...title.childNodes, last].map((line) => {
@@ -130,10 +130,6 @@ export function glass(
     gl.uniform2f(at.a, a[0], a[1]);
     gl.uniform2f(at.b, b[0], b[1]);
     gl.uniform4f(at.words, words.left, words.top, words.right, words.bottom);
-    if (more) {
-      const { left, top, right, bottom } = more.getBoundingClientRect();
-      gl.uniform4f(at.more, left - box.left, top - box.top, right - box.left, bottom - box.top);
-    } else gl.uniform4f(at.more, -9999, -9999, -9999, -9999);
     gl.uniform1f(at.rib, rib);
     gl.uniform1f(at.reach, reach);
     gl.uniform1f(at.time, time);

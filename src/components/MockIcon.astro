@@ -1,0 +1,14 @@
+---
+import { icons } from "./icons";
+interface Props {
+  name: keyof typeof icons;
+  x: number;
+  y: number;
+  size?: number;
+  colour?: string;
+  turn?: boolean; // turned back the right way inside a mirrored drawing
+}
+const { name, x, y, size = 10, colour = "var(--m-text)", turn = false } = Astro.props;
+const s = size / 16;
+---
+<path transform={turn ? `translate(${x + size} ${y}) scale(${-s} ${s})` : `translate(${x} ${y}) scale(${s})`} d={icons[name]} fill="none" stroke={colour} stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />

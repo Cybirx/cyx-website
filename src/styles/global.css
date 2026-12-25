@@ -37,7 +37,6 @@
   --mark: #000;
 
   /* The light behind the ribbed glass (src/glass.ts). These have to be written as #rrggbb. */
-  --glass-light: #cfbcfb;
   --glass-deep: #9a6cf6;
   --glass-shade: -0.05;
 
@@ -51,7 +50,12 @@
   --m-line: #e3e5eb;
   --m-bar: #d5d8e0;
   --m-hi: #f1eafe;
-  --m-hi-line: #cbb8f5;
+  --m-page: #f7f8fb;
+  --m-mid: #b79bfa;
+  --m-good: #17805a;
+  --m-good-soft: #e2f5ec;
+  --m-wait: #935700;
+  --m-wait-soft: #fdf0d8;
 
   --sans: "Digits", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
@@ -99,7 +103,6 @@
   --btn-text: #fff;
   --mark: #fff;
 
-  --glass-light: #3a2286;
   --glass-deep: #7d45f0;
   --glass-shade: 0.07;
 
@@ -112,7 +115,12 @@
   --m-line: #2a3040;
   --m-bar: #3a4155;
   --m-hi: #2a1f4d;
-  --m-hi-line: #5a43a0;
+  --m-page: #10141d;
+  --m-mid: #5f45b8;
+  --m-good: #4fd39b;
+  --m-good-soft: #143528;
+  --m-wait: #f3b95f;
+  --m-wait-soft: #3a2a10;
 
   --shadow: 0 0 0;
   --lift-1: 0 0 0 1px var(--paper-edge);
