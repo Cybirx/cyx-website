@@ -6,6 +6,7 @@
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { apps } from "../data/site";
 import { useLang } from "../i18n";
+import { smooth } from "../smooth";
 
 const { t, lang } = useLang(Astro.currentLocale);
 const l = t.library;
@@ -21,7 +22,7 @@ const chosen =
   `@supports not selector(:has(*)){${show(".library", apps[0])}}`;
 
 // The clock around the chosen icon starts at the top, in the middle.
-const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500a19 19 0 0 1-19-19V20.500a19 19 0 0 1 19-19Z";
+const ring = smooth(1.5, 1.5, 61, 61, 18);
 ---
 <section class="library" id="work" aria-labelledby="work-title">
   <div class="colours" aria-hidden="true"><canvas></canvas></div>
@@ -385,6 +386,7 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
     position: absolute;
     inset: 3% 5%;
     border-radius: 16% / 8%;
+    corner-shape: round;
     box-shadow: 0 34px 60px 6px rgb(0 0 0 / 0.36);
   }
   .middle {
@@ -397,6 +399,7 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
     width: 91.884%;
     height: 96.918%;
     border-radius: 12.500% / 5.753%;
+    corner-shape: round; /* the frame covers its corners */
     background: #000;
   }
   .frame {
@@ -420,6 +423,7 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
     padding: 0;
     border: 0;
     border-radius: 50%;
+    corner-shape: round;
     background: color-mix(in srgb, currentColor 14%, transparent);
     cursor: pointer;
   }
@@ -451,13 +455,13 @@ const ring = "M32 1.500H43.500a19 19 0 0 1 19 19V43.500a19 19 0 0 1-19 19H20.500
     place-items: center;
     width: 60px;
     height: 60px;
-    border-radius: 18px;
+    border-radius: calc(18px * var(--smooth));
     cursor: pointer;
   }
   label img {
     width: 46px;
     height: 46px;
-    border-radius: 13px;
+    border-radius: calc(13px * var(--smooth));
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 4px 12px rgb(0 0 0 / 0.14);
   }
   label svg {

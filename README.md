@@ -59,6 +59,7 @@ Two links are useful to send to a client:
 - **Changing language:** the words move out to the right and come back as Arabic, or out to the left and come back as English (`src/components/LanguageChange.astro`). The visitor keeps their place on the page, the app they picked in the library and the project size. The header keeps the same order in both languages.
 - **Buttons:** violet, brighter on the dark theme. The colours are the `--btn` values in `global.css`.
 - **The X:** `src/components/Mark.astro` follows the original artwork, black on the white theme and white on the dark theme.
+- **Corners:** 100% smooth, as in Figma. Every radius in the styles is written `calc(24px * var(--smooth))` and gets its shape from `corner-shape` in `global.css`. The sample screens use `src/components/Box.astro`, which draws the same curve. Older browsers show the plain radius.
 - **Prices:** count up or down when the project size changes (`src/count.ts`), and change at once for visitors who prefer reduced motion.
 - **Numbers:** always monospaced. The "Digits" font in `global.css` contains only 0 to 9 and comes first in every font list.
 - **Order form:** opens WhatsApp or the visitor's email app with the request written out. Nothing is stored on a server.

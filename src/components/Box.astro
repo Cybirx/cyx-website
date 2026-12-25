@@ -1,0 +1,9 @@
+---
+// A <rect> with smooth corners, for the sample screens. Pills and dots stay round.
+import type { HTMLAttributes } from "astro/types";
+import { smooth } from "../smooth";
+type Props = HTMLAttributes<"path"> & Record<"width" | "height" | "rx", number | string> & Partial<Record<"x" | "y", number | string>>;
+const { x = 0, y = 0, width, height, rx, ...rest } = Astro.props;
+const [left, top, w, h, r] = [x, y, width, height, rx].map(Number);
+---
+{r * 2 < Math.min(w, h) ? <path d={smooth(left, top, w, h, r)} {...rest} /> : <rect x={x} y={y} width={width} height={height} rx={rx} {...rest} />}

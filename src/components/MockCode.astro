@@ -1,5 +1,6 @@
 ---
 // The sample project in a code editor, light or dark with the site. The booking it creates is the one in the app and in the dashboard.
+import Box from "./Box.astro";
 import Icon from "./MockIcon.astro";
 
 const [plain, key, text, note, call, type] = ["plain", "key", "text", "note", "call", "type"].map((name) => `var(--c-${name})`);
@@ -64,10 +65,10 @@ const active = 10;
   <!-- title bar -->
   <rect width="500" height="24" fill="var(--c-bar)" />
   <circle cx="13" cy="12" r="3.200" fill="var(--c-dot)" /><circle cx="23" cy="12" r="3.200" fill="var(--c-dot)" /><circle cx="33" cy="12" r="3.200" fill="var(--c-dot)" />
-  <rect x="166" y="5" width="168" height="14" rx="4.500" fill="var(--c-page)" stroke="var(--c-edge)" stroke-width="0.800" />
+  <Box x="166" y="5" width="168" height="14" rx="4.500" fill="var(--c-page)" stroke="var(--c-edge)" stroke-width="0.800" />
   <Icon name="search" x={217} y={8.500} size={7} colour="var(--c-note)" />
   <text x="256" y="14.800" font-size="7.800" fill="var(--c-soft)" text-anchor="middle">travel-booking</text>
-  <rect x="436" y="5.500" width="54" height="13" rx="4" fill="#7030ef" /><path d="M444.500 9.200v5.600l4.600-2.800z" fill="#fff" />
+  <Box x="436" y="5.500" width="54" height="13" rx="4" fill="#7030ef" /><path d="M444.500 9.200v5.600l4.600-2.800z" fill="#fff" />
   <text x="453.500" y="14.700" font-size="7.600" font-weight="500" fill="#fff">Deploy</text>
 
   <!-- activity bar -->
@@ -89,8 +90,8 @@ const active = 10;
       const x = 33 + file.level * 9;
       return (
         <>
-          {file.on && <rect x="28" y={y - 9.500} width="86" height="13.500" rx="3.500" fill="var(--c-file)" />}
-          {file.folder ? <path d={`M${x + 0.500} ${y - 4.500}l2.500 2.500 2.500-2.500`} fill="none" stroke="var(--c-note)" stroke-width="1" stroke-linecap="round" /> : <rect x={x} y={y - 6} width="5.500" height="5.500" rx="1.500" fill={file.kind} />}
+          {file.on && <Box x="28" y={y - 9.500} width="86" height="13.500" rx="3.500" fill="var(--c-file)" />}
+          {file.folder ? <path d={`M${x + 0.500} ${y - 4.500}l2.500 2.500 2.500-2.500`} fill="none" stroke="var(--c-note)" stroke-width="1" stroke-linecap="round" /> : <Box x={x} y={y - 6} width="5.500" height="5.500" rx="1.500" fill={file.kind} />}
           <text x={x + 9} y={y - 0.300} fill={file.on ? "var(--c-strong)" : file.folder ? "var(--c-label)" : "var(--c-soft)"}>{file.name}</text>
           {file.mark && <text x="110" y={y - 0.300} font-size="6.600" font-weight="600" fill={file.mark === "M" ? text : type} text-anchor="end">{file.mark}</text>}
         </>
@@ -111,9 +112,9 @@ const active = 10;
   <rect x="118" y="24" width="382" height="21" fill="var(--c-side)" />
   <rect x="118" y="24" width="82" height="21" fill="var(--c-page)" /><rect x="118" y="24" width="82" height="1.600" fill="var(--c-mark)" />
   <g font-size="8">
-    <rect x="126" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="136" y="37.700" fill="var(--c-strong)">bookings.ts</text><circle cx="189" cy="35" r="2" fill="var(--c-label)" />
-    <rect x="209" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="219" y="37.700" fill="var(--c-mute)">payments.ts</text>
-    <rect x="282" y="32" width="5.500" height="5.500" rx="1.500" fill={text} /><text x="292" y="37.700" fill="var(--c-mute)">schema.sql</text>
+    <Box x="126" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="136" y="37.700" fill="var(--c-strong)">bookings.ts</text><circle cx="189" cy="35" r="2" fill="var(--c-label)" />
+    <Box x="209" y="32" width="5.500" height="5.500" rx="1.500" fill={key} /><text x="219" y="37.700" fill="var(--c-mute)">payments.ts</text>
+    <Box x="282" y="32" width="5.500" height="5.500" rx="1.500" fill={text} /><text x="292" y="37.700" fill="var(--c-mute)">schema.sql</text>
   </g>
   <text x="126" y="56.500" font-size="7.200" fill="var(--c-note)">api  ›  bookings.ts  ›  <tspan fill="var(--c-label)">createBooking</tspan></text>
 
@@ -135,13 +136,13 @@ const active = 10;
 
   <!-- the whole file, small -->
   <g opacity="0.550">
-    {code.concat(code, code).slice(0, 52).map((line, i) => line.trim() && <rect x={469 + (line.length - line.trimStart().length)} y={66 + i * 3.600} width={Math.min(24, line.trim().length * 0.440)} height="1.500" rx="0.700" fill={/const|return|await|export/.test(line) ? key : /\/\//.test(line) ? "var(--c-faint)" : "var(--c-mute)"} />)}
+    {code.concat(code, code).slice(0, 52).map((line, i) => line.trim() && <Box x={469 + (line.length - line.trimStart().length)} y={66 + i * 3.600} width={Math.min(24, line.trim().length * 0.440)} height="1.500" rx="0.700" fill={/const|return|await|export/.test(line) ? key : /\/\//.test(line) ? "var(--c-faint)" : "var(--c-mute)"} />)}
   </g>
   <rect x="465" y="64" width="33" height="72" fill="var(--c-strong)" opacity="0.050" />
 
   <!-- tests -->
   <rect x="118" y="275" width="382" height="60" fill="var(--c-panel)" /><path d="M118 275h382" stroke="var(--c-line)" />
-  <g font-size="7.600"><text x="128" y="287.500" font-weight="600" fill="var(--c-strong)">Tests</text><path d="M128 291.500h18" stroke="var(--c-mark)" stroke-width="1.400" /><text x="156" y="287.500" fill="var(--c-note)">Terminal</text><text x="195" y="287.500" fill="var(--c-note)">Problems</text><rect x="230" y="280.700" width="10" height="9" rx="3" fill="var(--c-line)" /><text x="235" y="287.400" font-size="6.600" fill="var(--c-soft)" text-anchor="middle">0</text></g>
+  <g font-size="7.600"><text x="128" y="287.500" font-weight="600" fill="var(--c-strong)">Tests</text><path d="M128 291.500h18" stroke="var(--c-mark)" stroke-width="1.400" /><text x="156" y="287.500" fill="var(--c-note)">Terminal</text><text x="195" y="287.500" fill="var(--c-note)">Problems</text><Box x="230" y="280.700" width="10" height="9" rx="3" fill="var(--c-line)" /><text x="235" y="287.400" font-size="6.600" fill="var(--c-soft)" text-anchor="middle">0</text></g>
   <g class="code-text" font-size="7.800">
     {tests.map(([name, count, time], i) => (
       <>
@@ -155,7 +156,7 @@ const active = 10;
   </g>
   <!-- how much of the code is tested -->
   <text x="488" y="304.600" font-size="7.600" fill="var(--c-soft)" text-anchor="end">Coverage 96%</text>
-  <rect x="418" y="310" width="70" height="4" rx="2" fill="var(--c-line)" /><rect x="418" y="310" width="67.200" height="4" rx="2" fill="var(--c-good)" />
+  <Box x="418" y="310" width="70" height="4" rx="2" fill="var(--c-line)" /><Box x="418" y="310" width="67.200" height="4" rx="2" fill="var(--c-good)" />
 
   <!-- status -->
   <rect y="335" width="500" height="15" fill="#7030ef" />

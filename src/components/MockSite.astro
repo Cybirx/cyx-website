@@ -1,5 +1,6 @@
 ---
 // The sample travel website. Drawn as SVG so it stays sharp at every size.
+import Box from "./Box.astro";
 import Icon from "./MockIcon.astro";
 import { plane, star, type icons } from "./icons";
 import { useLang } from "../i18n";
@@ -17,7 +18,7 @@ const menu = [150, 192, 232, 270];
     <linearGradient id="site-dubai" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d5bf0" /><stop offset="1" stop-color="#ffc6a6" /></linearGradient>
     <linearGradient id="site-cairo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7b267" /><stop offset="1" stop-color="#ffe3b8" /></linearGradient>
     <linearGradient id="site-istanbul" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b8def" /><stop offset="1" stop-color="#f6cfe0" /></linearGradient>
-    <clipPath id="site-hero"><rect x="12" y="55" width="476" height="150" rx="12" /></clipPath>
+    <clipPath id="site-hero"><Box x="12" y="55" width="476" height="150" rx="12" /></clipPath>
     {[0, 1, 2].map((i) => <clipPath id={`site-card-${i}`}><path d={`M${14 + i * 160} 268v-22a9 9 0 0 1 9-9h134a9 9 0 0 1 9 9v58h-152z`} /></clipPath>)}
   </defs>
   <g transform={rtl ? "translate(500) scale(-1 1)" : undefined}>
@@ -25,13 +26,13 @@ const menu = [150, 192, 232, 270];
     <!-- browser -->
     <rect width="500" height="22" fill="var(--m-soft)" />
     {[12, 21, 30].map((x) => <circle cx={x} cy="11" r="2.800" fill="var(--m-bar)" />)}
-    <rect x="150" y="4.500" width="200" height="13" rx="4.500" fill="var(--m-paper)" /><Icon name="lock" x={213} y={7.200} size={7.500} colour="var(--m-mute)" /><text transform={at(253, 13.700)} font-size="7.600" fill="var(--m-text)" text-anchor="middle" direction="ltr">{m.address}</text>
+    <Box x="150" y="4.500" width="200" height="13" rx="4.500" fill="var(--m-paper)" /><Icon name="lock" x={213} y={7.200} size={7.500} colour="var(--m-mute)" /><text transform={at(253, 13.700)} font-size="7.600" fill="var(--m-text)" text-anchor="middle" direction="ltr">{m.address}</text>
 
     <!-- top of the page -->
-    <rect x="16" y="31" width="15" height="15" rx="4.500" fill="var(--violet)" /><path transform="translate(18 33) scale(0.460) rotate(45 12 12)" d={plane} fill="#fff" />
+    <Box x="16" y="31" width="15" height="15" rx="4.500" fill="var(--violet)" /><path transform="translate(18 33) scale(0.460) rotate(45 12 12)" d={plane} fill="#fff" />
     <text transform={at(36, 42)} font-size="10" font-weight="600" fill="var(--m-ink)">{m.name}</text>
     {m.menu.map((name, i) => <text transform={at(menu[i], 41.700)} font-size="8.200" font-weight={i ? 400 : 500} fill={i ? "var(--m-text)" : "var(--m-ink)"}>{name}</text>)}
-    <rect x="420" y="30" width="66" height="17" rx="6" fill="var(--m-ink)" /><text transform={at(453, 41.500)} font-size="8.200" font-weight="500" fill="var(--m-on-ink)" text-anchor="middle">{m.signIn}</text>
+    <Box x="420" y="30" width="66" height="17" rx="6" fill="var(--m-ink)" /><text transform={at(453, 41.500)} font-size="8.200" font-weight="500" fill="var(--m-on-ink)" text-anchor="middle">{m.signIn}</text>
 
     <!-- opening picture -->
     <g clip-path="url(#site-hero)">
@@ -46,7 +47,7 @@ const menu = [150, 192, 232, 270];
     <text transform={at(28, 132.500)} font-size="8.800" fill="#fff" opacity="0.880">{m.text}</text>
 
     <!-- search -->
-    <rect x="24" y="148" width="452" height="44" rx="11" fill="var(--m-paper)" />
+    <Box x="24" y="148" width="452" height="44" rx="11" fill="var(--m-paper)" />
     {m.search.map(([name, value], i) => (
       <>
         {i > 0 && <path d={`M${stops[i] + 1} 157v26`} stroke="var(--m-line)" />}
@@ -55,7 +56,7 @@ const menu = [150, 192, 232, 270];
         <text transform={at(stops[i] + 25, 178)} font-size="8.800" font-weight="500" fill="var(--m-ink)">{value}</text>
       </>
     ))}
-    <rect x="398" y="155" width="70" height="30" rx="8.500" fill="var(--violet)" /><Icon name="search" x={407} y={165} size={10} colour="#fff" /><text transform={at(440, 173.200)} font-size="9" font-weight="600" fill="#fff" text-anchor="middle">{m.find}</text>
+    <Box x="398" y="155" width="70" height="30" rx="8.500" fill="var(--violet)" /><Icon name="search" x={407} y={165} size={10} colour="#fff" /><text transform={at(440, 173.200)} font-size="9" font-weight="600" fill="#fff" text-anchor="middle">{m.find}</text>
 
     <!-- trips -->
     <text transform={at(16, 226)} font-size="11" font-weight="600" fill="var(--m-ink)">{m.popular}</text><text transform={at(484, 226)} font-size="8" font-weight="500" fill="var(--violet-text)" text-anchor="end">{m.all}</text>
@@ -63,7 +64,7 @@ const menu = [150, 192, 232, 270];
       const x = 14 + i * 160;
       return (
         <>
-          <rect x={x} y="237" width="152" height="103" rx="9" fill="var(--m-paper)" stroke="var(--m-line)" />
+          <Box x={x} y="237" width="152" height="103" rx="9" fill="var(--m-paper)" stroke="var(--m-line)" />
           <g clip-path={`url(#site-card-${i})`}>
             <rect x={x} y="237" width="152" height="67" fill={`url(#site-${["dubai", "cairo", "istanbul"][i]})`} />
             <g transform={`translate(${x} 237)`}>

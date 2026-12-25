@@ -64,6 +64,7 @@
   --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 48px);
   --section: clamp(48px, 5.6vw, 84px);
+  --smooth: 1; /* see the corners below */
 
   /* Shadows follow height above the floor, as in the film: offset 4 + .36z, blur 7 + .5z. */
   --shadow: 26 33 51;
@@ -229,6 +230,19 @@ textarea {
   outline-offset: 3px;
 }
 
+/* Every corner is 100% smooth, as in Figma: the curve starts at twice the radius, so each radius is
+   multiplied by --smooth. Older browsers show the plain radius. Circles stay circles. */
+@supports (corner-shape: superellipse(2.12)) {
+  :root {
+    --smooth: 2;
+  }
+  *,
+  ::before,
+  ::after {
+    corner-shape: superellipse(2.12);
+  }
+}
+
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--wrap));
   margin-inline: auto;
@@ -255,7 +269,7 @@ textarea {
   padding: 12px 18px;
   background: var(--btn);
   color: var(--btn-text);
-  border-radius: 10px;
+  border-radius: calc(10px * var(--smooth));
 }
 .skip:focus {
   top: 12px;
@@ -269,7 +283,7 @@ textarea {
   min-height: 52px;
   padding: 0 26px;
   border: 0;
-  border-radius: 14px;
+  border-radius: calc(14px * var(--smooth));
   background: var(--btn);
   box-shadow: inset 0 0 0 1.5px var(--violet);
   color: var(--btn-text);
@@ -304,7 +318,7 @@ textarea {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  border-radius: 24%;
+  border-radius: calc(24% * var(--smooth));
   background: var(--paper);
   box-shadow: var(--lift-1);
 }

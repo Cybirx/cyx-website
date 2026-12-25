@@ -52,7 +52,7 @@ const d = t.delivery;
   }
   article {
     padding: 34px 34px 36px;
-    border-radius: 24px;
+    border-radius: calc(24px * var(--smooth));
   }
   /* What comes in lies flat on the floor. What goes out is lifted off it. */
   .request {
@@ -130,7 +130,7 @@ const d = t.delivery;
   b {
     flex: none;
     padding: 4px 12px 5px;
-    border-radius: 9px;
+    border-radius: calc(9px * var(--smooth));
     background: var(--violet-soft);
     color: var(--violet-text);
     font-size: 0.9375rem;

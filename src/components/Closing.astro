@@ -42,7 +42,7 @@ const { t, link } = useLang(Astro.currentLocale);
     isolation: isolate;
     overflow: hidden;
     padding: clamp(40px, 7vw, 96px) clamp(26px, 6vw, 88px);
-    border-radius: 24px;
+    border-radius: calc(24px * var(--smooth));
     background: var(--closing);
     box-shadow: var(--lift-2);
   }
